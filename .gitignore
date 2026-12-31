@@ -44,3 +44,7 @@ example
 
 # Local environment variables
 .env
+
+# Built Android binaries (distribute via GitHub Releases, not git)
+*.apk
+*.aab
