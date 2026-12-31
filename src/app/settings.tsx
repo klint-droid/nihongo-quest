@@ -1,0 +1,200 @@
+import { router } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { ReminderPicker } from '@/components/onboarding';
+import { Button, Card, ScreenHeader } from '@/components/ui';
+import { Layout, Spacing, Typography } from '@/constants/designSystem';
+import { useColorTheme, useLessonAudio } from '@/hooks';
+import { useAuthStore, useOnboardingStore, useSettingsStore } from '@/stores';
+
+interface SettingToggleRowProps {
+  title: string;
+  description: string;
+  value: boolean;
+  onToggle: () => void;
+}
+
+function SettingToggleRow({ title, description, value, onToggle }: SettingToggleRowProps) {
+  const { colors } = useColorTheme();
+
+  return (
+    <View style={styles.toggleRow}>
+      <View style={styles.toggleText}>
+        <Text style={[styles.rowTitle, { color: colors.text }]}>{title}</Text>
+        <Text style={[styles.rowDesc, { color: colors.textSecondary }]}>{description}</Text>
+      </View>
+      <Switch
+        value={value}
+        onValueChange={onToggle}
+        trackColor={{ false: colors.surfaceMuted, true: colors.primaryBright }}
+        thumbColor={colors.surface}
+        accessibilityLabel={title}
+      />
+    </View>
+  );
+}
+
+export default function SettingsScreen() {
+  const { colors } = useColorTheme();
+  const settings = useSettingsStore();
+  const isSignedIn = useAuthStore((state) => state.isSignedIn);
+  const signOut = useAuthStore((state) => state.signOut);
+  const reminders = useOnboardingStore((state) => state.reminders);
+  const hydrate = useOnboardingStore((state) => state.hydrate);
+  const setRemindersDraft = useOnboardingStore((state) => state.setRemindersDraft);
+  const saveReminders = useOnboardingStore((state) => state.saveReminders);
+  const [savingReminder, setSavingReminder] = useState(false);
+  const [reminderMessage, setReminderMessage] = useState<string | null>(null);
+  const { playSample, isPlaying } = useLessonAudio();
+
+  useEffect(() => {
+    void hydrate();
+  }, [hydrate]);
+
+  const handleSaveReminder = async () => {
+    setReminderMessage(null);
+    setSavingReminder(true);
+    try {
+      const result = await saveReminders();
+      if (!result.success) {
+        setReminderMessage(result.errorMessage ?? 'Could not update reminders.');
+      } else if (reminders.enabled) {
+        setReminderMessage(`Scheduled ${result.scheduledCount} weekly reminder${result.scheduledCount === 1 ? '' : 's'}.`);
+      } else {
+        setReminderMessage('Study reminders turned off.');
+      }
+    } finally {
+      setSavingReminder(false);
+    }
+  };
+
+  return (
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <ScreenHeader title="Settings" subtitle="Preferences & offline setup" showBack />
+
+        <Card style={styles.groupCard}>
+          <Text style={[styles.groupTitle, { color: colors.primary }]}>Learning Display</Text>
+          <SettingToggleRow
+            title="Show Romaji Hints"
+            description="Display Latin pronunciation guides under Japanese text"
+            value={settings.showRomaji}
+            onToggle={() => settings.toggleSetting('showRomaji')}
+          />
+          <SettingToggleRow
+            title="Show Furigana"
+            description="Display small kana reading helpers above kanji"
+            value={settings.showFurigana}
+            onToggle={() => settings.toggleSetting('showFurigana')}
+          />
+          <SettingToggleRow
+            title="Sound Effects & Audio"
+            description="Enable playback cues during lessons and flashcards"
+            value={settings.soundEnabled}
+            onToggle={() => settings.toggleSetting('soundEnabled')}
+          />
+          <Button
+            title={isPlaying ? 'Playing Japanese...' : 'Test Japanese Audio (こんにちは)'}
+            variant="outline"
+            size="sm"
+            pill
+            leftIcon="volume-high"
+            onPress={() => playSample('こんにちは')}
+          />
+        </Card>
+
+        <Card style={styles.groupCard}>
+          <Text style={[styles.groupTitle, { color: colors.info }]}>Offline Preferences</Text>
+          <SettingToggleRow
+            title="Auto-download Lessons"
+            description="Cache upcoming N5 units to local SQLite storage"
+            value={settings.offlineAutoDownload}
+            onToggle={() => settings.toggleSetting('offlineAutoDownload')}
+          />
+        </Card>
+
+        <View style={styles.reminderSection}>
+          <Text style={[styles.groupTitle, { color: colors.primary }]}>Study Reminder Schedule</Text>
+          <ReminderPicker value={reminders} onChange={setRemindersDraft} />
+          <Button
+            title="Save Reminder Schedule"
+            variant="primary"
+            pill
+            fullWidth
+            loading={savingReminder}
+            onPress={() => {
+              void handleSaveReminder();
+            }}
+          />
+          {reminderMessage ? (
+            <Text style={[styles.envText, { color: colors.primary, textAlign: 'center' }]}>
+              {reminderMessage}
+            </Text>
+          ) : null}
+        </View>
+
+        <Button
+          title={isSignedIn ? 'Log Out' : 'Log In / Get Started'}
+          variant="outline"
+          pill
+          fullWidth
+          onPress={async () => {
+            if (isSignedIn) {
+              await signOut();
+              router.replace('/(auth)/login');
+            } else {
+              router.push('/(auth)/welcome');
+            }
+          }}
+        />
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1 },
+  scroll: {
+    padding: Layout.screenPadding,
+    paddingBottom: Spacing.xxxl,
+    gap: Spacing.lg,
+    width: '100%',
+    maxWidth: Layout.maxContentWidth,
+    alignSelf: 'center',
+  },
+  groupCard: {
+    gap: Spacing.md,
+  },
+  reminderSection: {
+    gap: Spacing.sm + 2,
+  },
+  groupTitle: {
+    ...Typography.label,
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+  },
+  toggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.md,
+    minHeight: 48,
+  },
+  toggleText: {
+    flex: 1,
+    gap: 2,
+  },
+  rowTitle: {
+    ...Typography.bodyBold,
+  },
+  rowDesc: {
+    ...Typography.caption,
+    fontWeight: '400',
+  },
+  envText: {
+    ...Typography.caption,
+    fontWeight: '500',
+  },
+});
