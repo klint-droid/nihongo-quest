@@ -125,7 +125,7 @@ jobs:
           else
             VERSION="preview-${GITHUB_RUN_NUMBER}"
           fi
-          OUT_NAME="nihongo-quest-${VERSION}.apk"
+          OUT_NAME="NihongoQuest-${VERSION}.apk"
           cp android/app/build/outputs/apk/release/app-release.apk "$OUT_NAME"
           ls -lh "$OUT_NAME"
           echo "name=$OUT_NAME" >> "$GITHUB_OUTPUT"
