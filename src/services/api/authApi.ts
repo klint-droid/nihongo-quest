@@ -17,6 +17,7 @@ export interface UpdateProfilePayload {
 export const authApi: AuthService & {
   loginWithGoogle(idToken: string): Promise<AuthResponse>;
   updateProfile(payload: UpdateProfilePayload): Promise<UserProfile>;
+  deleteAccount(): Promise<void>;
 } = {
   async login(payload: LoginPayload): Promise<AuthResponse> {
     const { data } = await apiClient.post<AuthResponse>('/auth/login', payload);
@@ -53,5 +54,10 @@ export const authApi: AuthService & {
   async getCurrentUser(): Promise<UserProfile> {
     const { data } = await apiClient.get<UserProfile>('/auth/me');
     return data;
+  },
+
+  async deleteAccount(): Promise<void> {
+    await apiClient.delete('/auth/me');
+    await tokenStorage.clearTokens();
   },
 };

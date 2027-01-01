@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
@@ -39,13 +40,16 @@ function SettingToggleRow({ title, description, value, onToggle }: SettingToggle
 export default function SettingsScreen() {
   const { colors } = useColorTheme();
   const settings = useSettingsStore();
+  const queryClient = useQueryClient();
   const isSignedIn = useAuthStore((state) => state.isSignedIn);
   const signOut = useAuthStore((state) => state.signOut);
+  const deleteAccount = useAuthStore((state) => state.deleteAccount);
   const reminders = useOnboardingStore((state) => state.reminders);
   const hydrate = useOnboardingStore((state) => state.hydrate);
   const setRemindersDraft = useOnboardingStore((state) => state.setRemindersDraft);
   const saveReminders = useOnboardingStore((state) => state.saveReminders);
   const [savingReminder, setSavingReminder] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [reminderMessage, setReminderMessage] = useState<string | null>(null);
   const { playSample, isPlaying } = useLessonAudio();
@@ -69,6 +73,40 @@ export default function SettingsScreen() {
     } finally {
       setSavingReminder(false);
     }
+  };
+
+  const handleConfirmDeleteAccount = () => {
+    Alert.alert(
+      'Delete Account?',
+      'This will permanently delete your Nekolumi account, lessons, XP, streaks, and progress. This action cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete Permanently',
+          style: 'destructive',
+          onPress: () => {
+            void (async () => {
+              setDeletingAccount(true);
+              try {
+                await deleteAccount();
+                queryClient.clear();
+                if (router.canDismiss()) {
+                  router.dismissAll();
+                }
+                router.replace('/(auth)/login');
+              } catch {
+                Alert.alert(
+                  'Could Not Delete Account',
+                  'Please check your internet connection and try again.',
+                );
+              } finally {
+                setDeletingAccount(false);
+              }
+            })();
+          },
+        },
+      ],
+    );
   };
 
   return (
@@ -174,6 +212,7 @@ export default function SettingsScreen() {
                 onPress: () => {
                   void (async () => {
                     await signOut();
+                    queryClient.clear();
                     if (router.canDismiss()) {
                       router.dismissAll();
                     }
@@ -184,6 +223,17 @@ export default function SettingsScreen() {
             ]);
           }}
         />
+
+        {isSignedIn ? (
+          <Button
+            title="Delete Account"
+            variant="ghost"
+            size="sm"
+            loading={deletingAccount}
+            leftIcon="trash-outline"
+            onPress={handleConfirmDeleteAccount}
+          />
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );

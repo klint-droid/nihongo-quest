@@ -17,6 +17,7 @@ interface AuthState {
   completeOnboarding: (level: ExperienceLevel, dailyGoalMinutes: number, dailyXpTarget: number) => void;
   signInDemo: (displayName: string, email: string) => void;
   signOut: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
   signOutDemo: () => Promise<void>;
 }
 
@@ -85,6 +86,11 @@ export const useAuthStore = create<AuthState>((set) => {
       } catch {
         await tokenStorage.clearTokens();
       }
+      set({ isSignedIn: false, user: MOCK_USER_PROFILE });
+    },
+
+    deleteAccount: async () => {
+      await authApi.deleteAccount();
       set({ isSignedIn: false, user: MOCK_USER_PROFILE });
     },
 
