@@ -110,6 +110,7 @@ function RootNavigator() {
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="auth/callback" options={{ animation: 'none' }} />
         <Stack.Screen name="lesson/[id]" />
+        <Stack.Screen name="unit/[id]" />
         <Stack.Screen name="lesson/exercise" />
         <Stack.Screen name="lesson/results" />
         <Stack.Screen name="writing" />
