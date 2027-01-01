@@ -74,6 +74,18 @@ export default function OpenSourceLicensesScreen() {
           </Text>
         </Card>
 
+        <Card padding={Spacing.md} style={styles.summaryCard}>
+          <Text style={[styles.summaryTitle, { color: colors.text }]}>
+            Kanji Data Attribution (CC BY-SA 3.0)
+          </Text>
+          <Text style={[styles.bodyText, { color: colors.textSecondary }]}>
+            JLPT kanji readings, meanings, and stroke counts are sourced via kanjiapi.dev and
+            derived from the KANJIDIC2 dictionary file, property of the Electronic Dictionary
+            Research and Development Group (EDRDG, edrdg.org), used in conformance with its
+            Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0) license.
+          </Text>
+        </Card>
+
         <View style={styles.list}>
           {KEY_LIBRARIES.map((item) => (
             <Card key={item.name} padding={Spacing.md} style={styles.itemCard}>
