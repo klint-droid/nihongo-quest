@@ -48,3 +48,7 @@ example
 # Built Android binaries (distribute via GitHub Releases, not git)
 *.apk
 *.aab
+
+# Downloaded signing credentials (never commit)
+credentials.json
+credentials/

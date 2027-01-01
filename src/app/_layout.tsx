@@ -6,7 +6,7 @@ import {
   useFonts,
 } from '@expo-google-fonts/nunito';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { router, Stack } from 'expo-router';
+import { router, Stack, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useRef } from 'react';
@@ -42,11 +42,14 @@ function RootNavigator() {
   const hydrateOnboarding = useOnboardingStore((state) => state.hydrate);
   const restoreSession = useAuthStore((state) => state.restoreSession);
   const isSignedIn = useAuthStore((state) => state.isSignedIn);
+  const sessionRestored = useAuthStore((state) => state.sessionRestored);
   const fetchServerStats = useGamificationStore((state) => state.fetchServerStats);
   const flushPendingSync = useGamificationStore((state) => state.flushPendingSync);
   const hydrated = useOnboardingStore((state) => state.hydrated);
   const hasCompletedOnboarding = useOnboardingStore((state) => state.hasCompletedOnboarding);
-  const didRouteRef = useRef(false);
+  const segments = useSegments();
+  const isReady = hydrated && sessionRestored && (fontsLoaded || Boolean(fontError));
+  const lastRedirectRef = useRef<string | null>(null);
 
   useEffect(() => {
     void Promise.all([
@@ -63,22 +66,34 @@ function RootNavigator() {
   }, [fetchServerStats, flushPendingSync, isSignedIn]);
 
   useEffect(() => {
-    if (fontsLoaded || fontError) {
+    if (isReady) {
       void SplashScreen.hideAsync();
     }
-  }, [fontsLoaded, fontError]);
+  }, [isReady]);
 
   useEffect(() => {
-    if (!hydrated || (!fontsLoaded && !fontError) || didRouteRef.current) {
+    if (!isReady) {
       return;
     }
-    didRouteRef.current = true;
-    if (!hasCompletedOnboarding) {
-      router.replace('/(auth)/welcome');
-    }
-  }, [fontError, fontsLoaded, hasCompletedOnboarding, hydrated]);
 
-  if (!fontsLoaded && !fontError) {
+    const rootSegment = segments[0];
+    const inAuthFlow = rootSegment === '(auth)' || rootSegment === 'auth';
+
+    if (isSignedIn) {
+      lastRedirectRef.current = null;
+      return;
+    }
+
+    if (!inAuthFlow) {
+      const target = hasCompletedOnboarding ? '/(auth)/login' : '/(auth)/welcome';
+      if (lastRedirectRef.current !== target) {
+        lastRedirectRef.current = target;
+        router.replace(target);
+      }
+    }
+  }, [hasCompletedOnboarding, isReady, isSignedIn, segments]);
+
+  if (!isReady) {
     return null;
   }
 
