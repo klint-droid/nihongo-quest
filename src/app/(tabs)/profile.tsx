@@ -4,7 +4,15 @@ import React, { useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Badge, Button, Card, Input, ScreenHeader, WeeklyActivityChart } from '@/components/ui';
+import {
+  AboutModal,
+  Badge,
+  Button,
+  Card,
+  Input,
+  ScreenHeader,
+  WeeklyActivityChart,
+} from '@/components/ui';
 import { DAILY_GOAL_OPTIONS } from '@/constants/config';
 import { Layout, Palette, Radius, Shadows, Spacing, TouchTarget, Typography } from '@/constants/designSystem';
 import { useAchievements } from '@/features/gamification';
@@ -28,6 +36,7 @@ export default function ProfileScreen() {
   const { data: achievements } = useAchievements();
 
   const [editOpen, setEditOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [draftName, setDraftName] = useState(user.displayName);
   const [draftAvatar, setDraftAvatar] = useState(user.avatarEmoji);
   const [draftGoalMinutes, setDraftGoalMinutes] = useState(user.dailyGoalMinutes);
@@ -83,17 +92,30 @@ export default function ProfileScreen() {
         <ScreenHeader
           title="Profile"
           rightSlot={
-            <Pressable
-              onPress={() => router.push('/settings')}
-              accessibilityRole="button"
-              accessibilityLabel="Open settings"
-              style={[
-                styles.settingsIconBtn,
-                Shadows.soft,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-              ]}>
-              <Ionicons name="settings-outline" size={20} color={colors.text} />
-            </Pressable>
+            <View style={styles.headerActions}>
+              <Pressable
+                onPress={() => setAboutOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel="About Nihongo Quest"
+                style={[
+                  styles.settingsIconBtn,
+                  Shadows.soft,
+                  { backgroundColor: colors.surface, borderColor: colors.border },
+                ]}>
+                <Ionicons name="information-circle-outline" size={22} color={colors.text} />
+              </Pressable>
+              <Pressable
+                onPress={() => router.push('/settings')}
+                accessibilityRole="button"
+                accessibilityLabel="Open settings"
+                style={[
+                  styles.settingsIconBtn,
+                  Shadows.soft,
+                  { backgroundColor: colors.surface, borderColor: colors.border },
+                ]}>
+                <Ionicons name="settings-outline" size={20} color={colors.text} />
+              </Pressable>
+            </View>
           }
         />
 
@@ -253,6 +275,8 @@ export default function ProfileScreen() {
           </Card>
         </View>
       </ScrollView>
+
+      <AboutModal visible={aboutOpen} onClose={() => setAboutOpen(false)} />
 
       {/* Edit Profile Modal */}
       <Modal
@@ -497,5 +521,10 @@ const styles = StyleSheet.create({
   },
   goalPillText: {
     ...Typography.caption,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs + 2,
   },
 });

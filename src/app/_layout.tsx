@@ -10,9 +10,11 @@ import { router, Stack, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useRef } from 'react';
+import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AppLaunchSplash } from '@/components/ui/AppLaunchSplash';
 import { useColorTheme } from '@/hooks/useColorTheme';
 import { getLocalDatabase } from '@/services/storage/database';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -66,10 +68,10 @@ function RootNavigator() {
   }, [fetchServerStats, flushPendingSync, isSignedIn]);
 
   useEffect(() => {
-    if (isReady) {
+    if (fontsLoaded || fontError) {
       void SplashScreen.hideAsync();
     }
-  }, [isReady]);
+  }, [fontError, fontsLoaded]);
 
   useEffect(() => {
     if (!isReady) {
@@ -93,38 +95,39 @@ function RootNavigator() {
     }
   }, [hasCompletedOnboarding, isReady, isSignedIn, segments]);
 
-  if (!isReady) {
-    return null;
-  }
-
   return (
-    <>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
-          animation: 'slide_from_right',
-        }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="(auth)" />
-        <Stack.Screen name="auth/callback" options={{ animation: 'none' }} />
-        <Stack.Screen name="lesson/[id]" />
-        <Stack.Screen name="unit/[id]" />
-        <Stack.Screen name="lesson/exercise" />
-        <Stack.Screen name="lesson/results" />
-        <Stack.Screen name="writing" />
-        <Stack.Screen name="kanji" />
-        <Stack.Screen name="vocabulary/flashcards" />
-        <Stack.Screen name="grammar" />
-        <Stack.Screen name="reading" />
-        <Stack.Screen name="listening" />
-        <Stack.Screen name="achievements" />
-        <Stack.Screen name="notifications" />
-        <Stack.Screen name="settings" />
-        <Stack.Screen name="licenses" />
-      </Stack>
-    </>
+      {isReady ? (
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+            animation: 'slide_from_right',
+          }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="(auth)" />
+          <Stack.Screen name="auth/callback" options={{ animation: 'none' }} />
+          <Stack.Screen name="lesson/[id]" />
+          <Stack.Screen name="unit/[id]" />
+          <Stack.Screen name="lesson/exercise" />
+          <Stack.Screen name="lesson/results" />
+          <Stack.Screen name="writing" />
+          <Stack.Screen name="kanji" />
+          <Stack.Screen name="vocabulary/flashcards" />
+          <Stack.Screen name="grammar" />
+          <Stack.Screen name="reading" />
+          <Stack.Screen name="listening" />
+          <Stack.Screen name="achievements" />
+          <Stack.Screen name="notifications" />
+          <Stack.Screen name="settings" />
+          <Stack.Screen name="licenses" />
+          <Stack.Screen name="terms" />
+          <Stack.Screen name="privacy" />
+        </Stack>
+      ) : null}
+      <AppLaunchSplash ready={isReady} />
+    </View>
   );
 }
 

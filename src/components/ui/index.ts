@@ -10,3 +10,5 @@ export * from './EmptyState';
 export * from './ErrorState';
 export * from './Skeleton';
 export * from './WeeklyActivityChart';
+export * from './AppLaunchSplash';
+export * from './AboutModal';

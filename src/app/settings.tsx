@@ -4,7 +4,7 @@ import { Alert, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ReminderPicker } from '@/components/onboarding';
-import { Button, Card, ScreenHeader } from '@/components/ui';
+import { AboutModal, Button, Card, ScreenHeader } from '@/components/ui';
 import { Layout, Spacing, Typography } from '@/constants/designSystem';
 import { useColorTheme, useLessonAudio } from '@/hooks';
 import { useAuthStore, useOnboardingStore, useSettingsStore } from '@/stores';
@@ -46,6 +46,7 @@ export default function SettingsScreen() {
   const setRemindersDraft = useOnboardingStore((state) => state.setRemindersDraft);
   const saveReminders = useOnboardingStore((state) => state.saveReminders);
   const [savingReminder, setSavingReminder] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [reminderMessage, setReminderMessage] = useState<string | null>(null);
   const { playSample, isPlaying } = useLessonAudio();
 
@@ -138,6 +139,13 @@ export default function SettingsScreen() {
         <Card style={styles.groupCard}>
           <Text style={[styles.groupTitle, { color: colors.textMuted }]}>About</Text>
           <Button
+            title="About Nihongo Quest"
+            variant="ghost"
+            size="sm"
+            leftIcon="information-circle-outline"
+            onPress={() => setAboutOpen(true)}
+          />
+          <Button
             title="Open Source Licenses"
             variant="ghost"
             size="sm"
@@ -145,6 +153,8 @@ export default function SettingsScreen() {
             onPress={() => router.push('/licenses')}
           />
         </Card>
+
+        <AboutModal visible={aboutOpen} onClose={() => setAboutOpen(false)} />
 
         <Button
           title={isSignedIn ? 'Log Out' : 'Log In / Get Started'}
