@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { contentApi } from '@/services/api/contentApi';
+import { JlptLevel } from '@/types/learning';
 
-export function useVocabularyDeck() {
+export function useVocabularyDeck(level?: JlptLevel) {
   return useQuery({
-    queryKey: ['vocabulary', 'deck'],
-    queryFn: () => contentApi.getVocabularyDeck(),
+    queryKey: ['vocabulary', 'deck', level ?? 'all'],
+    queryFn: () => contentApi.getVocabularyDeck(level),
   });
 }

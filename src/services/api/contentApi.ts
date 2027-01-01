@@ -6,6 +6,7 @@ import {
   JapanesePhrase,
   JlptLevel,
   KanaCharacter,
+  KanjiCharacter,
   LessonSummary,
   SpeakingPrompt,
 } from '@/types/learning';
@@ -49,6 +50,13 @@ export const contentApi = {
 
   async getKanaCharacters(): Promise<KanaCharacter[]> {
     const { data } = await apiClient.get<KanaCharacter[]>('/kana');
+    return data;
+  },
+
+  async getKanjiCharacters(level?: JlptLevel): Promise<KanjiCharacter[]> {
+    const { data } = await apiClient.get<KanjiCharacter[]>('/kanji', {
+      params: level ? { level } : undefined,
+    });
     return data;
   },
 

@@ -18,7 +18,7 @@ interface PracticeActivity {
   tintBg: string;
   tintInk: string;
   tone: 'primary' | 'writing' | 'info' | 'peach';
-  route: '/vocabulary/flashcards' | '/writing' | '/grammar' | '/listening';
+  route: '/vocabulary/flashcards' | '/writing' | '/kanji' | '/grammar' | '/listening';
 }
 
 const PRACTICE_ACTIVITIES: PracticeActivity[] = [
@@ -26,8 +26,8 @@ const PRACTICE_ACTIVITIES: PracticeActivity[] = [
     id: 'vocab',
     title: 'Vocabulary Flashcards',
     japanese: 'たんご',
-    description: 'Flip, listen, and lock in essential beginner words.',
-    badge: '8 cards',
+    description: 'Flip, listen, and lock in essential words across N5–N1.',
+    badge: 'N5–N1 deck',
     icon: 'layers',
     tintBg: Palette.greenLight,
     tintInk: Palette.forest,
@@ -35,11 +35,23 @@ const PRACTICE_ACTIVITIES: PracticeActivity[] = [
     route: '/vocabulary/flashcards',
   },
   {
+    id: 'kanji',
+    title: 'Kanji Trainer',
+    japanese: 'かんじ',
+    description: 'Master readings, meanings, stroke counts, and real compounds.',
+    badge: 'N5–N1 kanji',
+    icon: 'grid',
+    tintBg: Palette.yellowSoft,
+    tintInk: Palette.yellowDeep,
+    tone: 'primary',
+    route: '/kanji',
+  },
+  {
     id: 'writing',
     title: 'Kana Writing Canvas',
     japanese: 'かく',
     description: 'Trace Hiragana, Katakana, and Kanji with smooth strokes.',
-    badge: 'Skia canvas',
+    badge: 'Drawing canvas',
     icon: 'brush',
     tintBg: Palette.lavenderSoft,
     tintInk: Palette.lavenderInk,
@@ -50,8 +62,8 @@ const PRACTICE_ACTIVITIES: PracticeActivity[] = [
     id: 'grammar',
     title: 'Grammar Builder',
     japanese: 'ぶんぽう',
-    description: 'Bite-sized N5 sentence patterns with clear examples.',
-    badge: '3 patterns',
+    description: 'Structured sentence patterns from N5 foundations to N1.',
+    badge: 'N5–N1 patterns',
     icon: 'construct',
     tintBg: Palette.skySoft,
     tintInk: Palette.skyInk,

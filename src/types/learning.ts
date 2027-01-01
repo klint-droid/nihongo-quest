@@ -96,6 +96,19 @@ export interface KanaCharacter {
   exampleMeaning: string;
 }
 
+export interface KanjiCharacter {
+  id: string;
+  character: string;
+  onyomi?: string | null;
+  kunyomi?: string | null;
+  meaning: string;
+  strokeCount: number;
+  jlptLevel: JlptLevel;
+  exampleWord?: string | null;
+  exampleReading?: string | null;
+  exampleMeaning?: string | null;
+}
+
 export interface GrammarPoint {
   id: string;
   pattern: string;

@@ -114,6 +114,7 @@ function RootNavigator() {
         <Stack.Screen name="lesson/exercise" />
         <Stack.Screen name="lesson/results" />
         <Stack.Screen name="writing" />
+        <Stack.Screen name="kanji" />
         <Stack.Screen name="vocabulary/flashcards" />
         <Stack.Screen name="grammar" />
         <Stack.Screen name="listening" />
