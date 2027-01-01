@@ -144,10 +144,36 @@ export interface SpeakingPrompt {
   japanese: string;
   romaji: string;
   english: string;
-  difficulty: 'Beginner' | 'Easy' | 'Medium';
+  difficulty: 'Beginner' | 'Easy' | 'Medium' | 'Hard';
   tip: string;
-  category: 'listening' | 'pronunciation';
+  category: 'pronunciation' | 'listening';
   targetDurationMs: number;
   referenceWave: number[];
   chunks: PronunciationChunk[];
+}
+
+export interface ReadingVocabItem {
+  word: string;
+  reading: string;
+  meaning: string;
+}
+
+export interface ReadingQuestion {
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface ReadingPassage {
+  id: string;
+  title: string;
+  japaneseTitle: string;
+  jlptLevel: JlptLevel;
+  estimatedMinutes: number;
+  bodyJapanese: string;
+  bodyKana: string;
+  translation: string;
+  keyVocab: ReadingVocabItem[];
+  questions: ReadingQuestion[];
 }

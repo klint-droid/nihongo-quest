@@ -18,7 +18,7 @@ interface PracticeActivity {
   tintBg: string;
   tintInk: string;
   tone: 'primary' | 'writing' | 'info' | 'peach';
-  route: '/vocabulary/flashcards' | '/writing' | '/kanji' | '/grammar' | '/listening';
+  route: '/vocabulary/flashcards' | '/writing' | '/kanji' | '/grammar' | '/reading' | '/listening';
 }
 
 const PRACTICE_ACTIVITIES: PracticeActivity[] = [
@@ -45,6 +45,18 @@ const PRACTICE_ACTIVITIES: PracticeActivity[] = [
     tintInk: Palette.yellowDeep,
     tone: 'primary',
     route: '/kanji',
+  },
+  {
+    id: 'reading',
+    title: 'Reading Practice',
+    japanese: 'どっかい',
+    description: 'Read natural N5–N1 passages with kana aid and quizzes.',
+    badge: 'N3–N1 focus',
+    icon: 'reader',
+    tintBg: Palette.greenLight,
+    tintInk: Palette.forest,
+    tone: 'primary',
+    route: '/reading',
   },
   {
     id: 'writing',

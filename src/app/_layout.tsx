@@ -117,6 +117,7 @@ function RootNavigator() {
         <Stack.Screen name="kanji" />
         <Stack.Screen name="vocabulary/flashcards" />
         <Stack.Screen name="grammar" />
+        <Stack.Screen name="reading" />
         <Stack.Screen name="listening" />
         <Stack.Screen name="achievements" />
         <Stack.Screen name="notifications" />

@@ -8,6 +8,7 @@ import {
   KanaCharacter,
   KanjiCharacter,
   LessonSummary,
+  ReadingPassage,
   SpeakingPrompt,
 } from '@/types/learning';
 
@@ -69,6 +70,13 @@ export const contentApi = {
 
   async getSpeakingPrompts(level?: JlptLevel): Promise<SpeakingPrompt[]> {
     const { data } = await apiClient.get<SpeakingPrompt[]>('/speaking/prompts', {
+      params: level ? { level } : undefined,
+    });
+    return data;
+  },
+
+  async getReadingPassages(level?: JlptLevel): Promise<ReadingPassage[]> {
+    const { data } = await apiClient.get<ReadingPassage[]>('/reading', {
       params: level ? { level } : undefined,
     });
     return data;
