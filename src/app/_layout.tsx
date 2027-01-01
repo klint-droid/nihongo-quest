@@ -126,7 +126,7 @@ function RootNavigator() {
           <Stack.Screen name="privacy" />
         </Stack>
       ) : null}
-      <AppLaunchSplash ready={isReady} />
+      <AppLaunchSplash ready={isReady} fontsReady={fontsLoaded || Boolean(fontError)} />
     </View>
   );
 }

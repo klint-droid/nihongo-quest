@@ -8,11 +8,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Palette, Spacing, Typography } from '@/constants/designSystem';
+import { FontFamily, Palette, Spacing, Typography } from '@/constants/designSystem';
 import { useColorTheme } from '@/hooks/useColorTheme';
 
 export interface AppLaunchSplashProps {
   ready: boolean;
+  fontsReady?: boolean;
 }
 
 const MIN_VISIBLE_MS = 1200;
@@ -22,7 +23,7 @@ const MIN_VISIBLE_MS = 1200;
  * subtle loading state, and "Powered by Affinitec" footer attribution.
  * Smoothly fades out once app hydration completes.
  */
-export function AppLaunchSplash({ ready }: AppLaunchSplashProps) {
+export function AppLaunchSplash({ ready, fontsReady = true }: AppLaunchSplashProps) {
   const { colors } = useColorTheme();
   const insets = useSafeAreaInsets();
   const [minElapsed, setMinElapsed] = useState(false);
@@ -65,15 +66,27 @@ export function AppLaunchSplash({ ready }: AppLaunchSplashProps) {
         { backgroundColor: colors.background },
         animatedStyle,
       ]}>
-      <View style={styles.centerBlock}>
+      <View key={fontsReady ? 'center-loaded' : 'center-loading'} style={styles.centerBlock}>
         <Image
           source={require('../../../assets/images/splash-icon.png')}
           style={styles.logo}
           resizeMode="contain"
           accessibilityIgnoresInvertColors
         />
-        <Text style={[styles.title, { color: colors.primary }]}>Nekolumi</Text>
-        <Text style={[styles.tagline, { color: colors.textMuted }]}>
+        <Text
+          style={[
+            styles.title,
+            { color: colors.primary },
+            fontsReady ? null : styles.systemFallbackBold,
+          ]}>
+          Nekolumi
+        </Text>
+        <Text
+          style={[
+            styles.tagline,
+            { color: colors.textMuted },
+            fontsReady ? null : styles.systemFallbackRegular,
+          ]}>
           Learn Japanese with your little companion.
         </Text>
         <ActivityIndicator
@@ -83,9 +96,28 @@ export function AppLaunchSplash({ ready }: AppLaunchSplashProps) {
         />
       </View>
 
-      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, Spacing.lg) + Spacing.sm }]}>
-        <Text style={[styles.poweredBy, { color: colors.textMuted }]}>Powered by</Text>
-        <Text style={[styles.publisher, { color: colors.text }]}>Affinitec</Text>
+      <View
+        key={fontsReady ? 'footer-loaded' : 'footer-loading'}
+        style={[
+          styles.footer,
+          { paddingBottom: Math.max(insets.bottom, Spacing.lg) + Spacing.sm },
+        ]}>
+        <Text
+          style={[
+            styles.poweredBy,
+            { color: colors.textMuted },
+            fontsReady ? null : styles.systemFallbackRegular,
+          ]}>
+          Powered by
+        </Text>
+        <Text
+          style={[
+            styles.publisher,
+            { color: colors.text },
+            fontsReady ? null : styles.systemFallbackBold,
+          ]}>
+          Affinitec
+        </Text>
       </View>
     </Animated.View>
   );
@@ -100,6 +132,7 @@ const styles = StyleSheet.create({
   },
   centerBlock: {
     flex: 1,
+    width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.xs + 2,
@@ -111,27 +144,51 @@ const styles = StyleSheet.create({
   },
   title: {
     ...Typography.h1,
-    letterSpacing: -0.4,
+    alignSelf: 'stretch',
+    textAlign: 'center',
+    paddingHorizontal: Spacing.sm,
+    letterSpacing: 0,
   },
   tagline: {
-    ...Typography.caption,
-    fontWeight: '500',
+    fontFamily: FontFamily.medium,
+    fontSize: 13,
+    lineHeight: 18,
+    alignSelf: 'stretch',
+    textAlign: 'center',
+    paddingHorizontal: Spacing.sm,
   },
   spinner: {
     marginTop: Spacing.lg,
   },
   footer: {
+    width: '100%',
     alignItems: 'center',
     gap: 2,
   },
   poweredBy: {
-    ...Typography.caption,
+    fontFamily: FontFamily.medium,
     fontSize: 12,
-    letterSpacing: 0.3,
+    lineHeight: 16,
+    alignSelf: 'stretch',
+    textAlign: 'center',
+    paddingHorizontal: Spacing.sm,
+    letterSpacing: 0,
   },
   publisher: {
     ...Typography.bodyBold,
     fontSize: 15,
-    letterSpacing: 0.4,
+    lineHeight: 22,
+    alignSelf: 'stretch',
+    textAlign: 'center',
+    paddingHorizontal: Spacing.sm,
+    letterSpacing: 0,
+  },
+  systemFallbackBold: {
+    fontFamily: undefined,
+    fontWeight: '700',
+  },
+  systemFallbackRegular: {
+    fontFamily: undefined,
+    fontWeight: '500',
   },
 });
