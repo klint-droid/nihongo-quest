@@ -63,7 +63,7 @@ async function ensureAndroidChannel(): Promise<void> {
   }
   await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL_ID, {
     name: 'Daily Study Reminders',
-    description: 'Gentle reminders to practice Japanese with Nihongo Quest',
+    description: 'Gentle reminders to practice Japanese with Nekolumi',
     importance: Notifications.AndroidImportance.DEFAULT,
     vibrationPattern: [0, 180, 120, 180],
     lightColor: '#58CC78',
@@ -182,7 +182,7 @@ export const reminderService = {
       for (const weekday of preferences.weekdays) {
         await Notifications.scheduleNotificationAsync({
           content: {
-            title: 'Time for Nihongo Quest! 🦊',
+            title: 'Time for Nekolumi! 🐾',
             body: 'Take 5 minutes to keep your Japanese streak alive.',
             sound: true,
             data: { source: 'nihongo_quest_reminder', weekday },

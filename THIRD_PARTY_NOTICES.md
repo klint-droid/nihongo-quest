@@ -1,4 +1,4 @@
-# Third-Party Open-Source Notices — Nihongo Quest (Mobile App)
+# Third-Party Open-Source Notices — Nekolumi (Mobile App)
 
 Generated from `package-lock.json` and installed package metadata on **2027-01-01**.
 Total packages audited: **660** (44 direct runtime, 2 direct dev, 614 transitive).

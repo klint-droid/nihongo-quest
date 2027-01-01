@@ -1,7 +1,7 @@
 export type AppEnvironment = 'development' | 'staging' | 'production';
 
-export const APP_NAME = 'Nihongo Quest';
-export const APP_TAGLINE = 'Learn Japanese, one playful step at a time';
+export const APP_NAME = 'Nekolumi';
+export const APP_TAGLINE = 'Learn Japanese with your little companion.';
 export const DATA_MODE_NOTICE = 'Demo content • Local preview mode';
 
 export const STORAGE_KEYS = {

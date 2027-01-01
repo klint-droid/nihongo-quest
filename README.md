@@ -1,4 +1,4 @@
-# Nihongo Quest
+# Nekolumi
 
 A gamified Japanese language learning mobile application built with **React Native**, **Expo (SDK 58)**, **TypeScript**, and **Expo Router**.
 

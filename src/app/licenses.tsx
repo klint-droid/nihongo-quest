@@ -53,9 +53,9 @@ export default function OpenSourceLicensesScreen() {
         />
 
         <Card padding={Spacing.md} style={styles.summaryCard}>
-          <Text style={[styles.summaryTitle, { color: colors.text }]}>Nihongo Quest</Text>
+          <Text style={[styles.summaryTitle, { color: colors.text }]}>Nekolumi</Text>
           <Text style={[styles.bodyText, { color: colors.textSecondary }]}>
-            Copyright (c) 2026-2027 Nihongo Quest. All rights reserved. Nihongo Quest is built with
+            Copyright (c) 2026-2027 Nekolumi. All rights reserved. Nekolumi is built with
             open-source software whose authors and contributors retain their respective copyrights.
             Full notices and license texts are available in THIRD_PARTY_NOTICES.md in the app
             repository.

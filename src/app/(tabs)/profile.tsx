@@ -96,7 +96,7 @@ export default function ProfileScreen() {
               <Pressable
                 onPress={() => setAboutOpen(true)}
                 accessibilityRole="button"
-                accessibilityLabel="About Nihongo Quest"
+                accessibilityLabel="About Nekolumi"
                 style={[
                   styles.settingsIconBtn,
                   Shadows.soft,
@@ -233,7 +233,7 @@ export default function ProfileScreen() {
                 router.push('/(auth)/login');
                 return;
               }
-              Alert.alert('Log Out', 'Are you sure you want to log out of Nihongo Quest?', [
+              Alert.alert('Log Out', 'Are you sure you want to log out of Nekolumi?', [
                 { text: 'Cancel', style: 'cancel' },
                 {
                   text: 'Log Out',

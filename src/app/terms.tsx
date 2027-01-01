@@ -16,13 +16,13 @@ export default function TermsScreen() {
 
         <Card padding={Spacing.lg} style={styles.card}>
           <Text style={[styles.body, { color: colors.textSecondary }]}>
-            Welcome to Nihongo Quest, published by Affinitec and developed by Klint M. Ruales. By
+            Welcome to Nekolumi, published by Affinitec and developed by Klint M. Ruales. By
             creating an account or using the app, you agree to these terms.
           </Text>
 
-          <Text style={[styles.heading, { color: colors.primary }]}>1. Using Nihongo Quest</Text>
+          <Text style={[styles.heading, { color: colors.primary }]}>1. Using Nekolumi</Text>
           <Text style={[styles.body, { color: colors.textSecondary }]}>
-            Nihongo Quest provides educational Japanese lessons, kana writing practice, vocabulary
+            Nekolumi provides educational Japanese lessons, kana writing practice, vocabulary
             flashcards, grammar guides, reading passages, and speaking feedback for personal
             learning use.
           </Text>
@@ -36,7 +36,7 @@ export default function TermsScreen() {
 
           <Text style={[styles.heading, { color: colors.primary }]}>3. Learning Content</Text>
           <Text style={[styles.body, { color: colors.textSecondary }]}>
-            Original app design, branding, and custom lesson materials belong to Nihongo Quest and
+            Original app design, branding, and custom lesson materials belong to Nekolumi and
             Affinitec. Open-source libraries, fonts, and reference dictionary data remain under
             their respective licenses listed in Settings → Open Source Licenses.
           </Text>
@@ -50,7 +50,7 @@ export default function TermsScreen() {
 
           <Text style={[styles.heading, { color: colors.primary }]}>5. Updates to Terms</Text>
           <Text style={[styles.body, { color: colors.textSecondary }]}>
-            We may update these Terms and Conditions as Nihongo Quest grows. Continued use of the
+            We may update these Terms and Conditions as Nekolumi grows. Continued use of the
             app after updates indicates acceptance of the revised terms.
           </Text>
         </Card>

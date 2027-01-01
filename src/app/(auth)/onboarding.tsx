@@ -144,7 +144,7 @@ export default function OnboardingScreen() {
       <View style={styles.topHeader}>
         <View style={styles.brandRow}>
           <BrandMark size={28} showWordmark={false} />
-          <Text style={[styles.brandText, { color: colors.textSecondary }]}>Nihongo Quest</Text>
+          <Text style={[styles.brandText, { color: colors.textSecondary }]}>Nekolumi</Text>
         </View>
         <OnboardingProgress
           currentStep={step + 1}

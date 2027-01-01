@@ -7,7 +7,7 @@ import { FontFamily, Palette, Radius, Shadows, Spacing, Typography } from '@/con
 
 export function WelcomeHeroArt() {
   return (
-    <View style={styles.stage} accessibilityLabel="Nihongo Quest mascot illustration">
+    <View style={styles.stage} accessibilityLabel="Nekolumi mascot illustration">
       <View style={[styles.haloLarge, { backgroundColor: Palette.greenLight }]} />
       <View style={[styles.haloInner, { backgroundColor: '#FFFFFF' }, Shadows.floating]}>
         <MochiMascot size={112} mood="cheering" />

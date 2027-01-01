@@ -139,7 +139,7 @@ export default function SettingsScreen() {
         <Card style={styles.groupCard}>
           <Text style={[styles.groupTitle, { color: colors.textMuted }]}>About</Text>
           <Button
-            title="About Nihongo Quest"
+            title="About Nekolumi"
             variant="ghost"
             size="sm"
             leftIcon="information-circle-outline"
@@ -166,7 +166,7 @@ export default function SettingsScreen() {
               router.push('/(auth)/welcome');
               return;
             }
-            Alert.alert('Log Out', 'Are you sure you want to log out of Nihongo Quest?', [
+            Alert.alert('Log Out', 'Are you sure you want to log out of Nekolumi?', [
               { text: 'Cancel', style: 'cancel' },
               {
                 text: 'Log Out',

@@ -105,7 +105,7 @@ jobs:
           console.log('Configured release signing in android/app/build.gradle');
           EOF
 
-      - name: Build Android Release APK (arm64-v8a)
+      - name: Build Android Release APK and AAB (arm64-v8a)
         env:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -113,10 +113,10 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
+          ./gradlew assembleRelease bundleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
 
-      - name: Prepare APK filename
-        id: apk
+      - name: Prepare APK and AAB filenames
+        id: artifacts
         run: |
           if [[ "${{ github.ref }}" == refs/tags/* ]]; then
             VERSION="${GITHUB_REF_NAME}"
@@ -125,29 +125,36 @@ jobs:
           else
             VERSION="preview-${GITHUB_RUN_NUMBER}"
           fi
-          OUT_NAME="NihongoQuest-${VERSION}.apk"
-          cp android/app/build/outputs/apk/release/app-release.apk "$OUT_NAME"
-          ls -lh "$OUT_NAME"
-          echo "name=$OUT_NAME" >> "$GITHUB_OUTPUT"
+          APK_NAME="Nekolumi-${VERSION}.apk"
+          AAB_NAME="Nekolumi-${VERSION}.aab"
+          cp android/app/build/outputs/apk/release/app-release.apk "$APK_NAME"
+          cp android/app/build/outputs/bundle/release/app-release.aab "$AAB_NAME"
+          ls -lh "$APK_NAME" "$AAB_NAME"
+          echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
+          echo "aab_name=$AAB_NAME" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Upload APK artifact
+      - name: Upload APK and AAB artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.apk.outputs.name }}
-          path: ${{ steps.apk.outputs.name }}
+          name: Nekolumi-${{ steps.artifacts.outputs.version }}-android
+          path: |
+            ${{ steps.artifacts.outputs.apk_name }}
+            ${{ steps.artifacts.outputs.aab_name }}
           retention-days: 30
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          name: Nihongo Quest ${{ steps.apk.outputs.version }} (Android APK)
+          name: Nekolumi ${{ steps.artifacts.outputs.version }} (Android APK + AAB)
           body: |
-            ## Nihongo Quest ${{ steps.apk.outputs.version }}
+            ## Nekolumi ${{ steps.artifacts.outputs.version }}
 
-            Download **`${{ steps.apk.outputs.name }}`** below, open it on your Android phone (`arm64-v8a`), and allow **Install from unknown apps** if prompted.
-
+            - **Direct install (Android phone):** Download **`${{ steps.artifacts.outputs.apk_name }}`** (`arm64-v8a`) and allow **Install from unknown apps** if prompted.
+            - **Google Play Console bundle:** **`${{ steps.artifacts.outputs.aab_name }}`** (`arm64-v8a`).
             - Backend: `https://nihongo-quest-backend.onrender.com`
             - Native Google Sign-In enabled
-          files: ${{ steps.apk.outputs.name }}
+          files: |
+            ${{ steps.artifacts.outputs.apk_name }}
+            ${{ steps.artifacts.outputs.aab_name }}

@@ -49,7 +49,7 @@ export function AboutModal({ visible, onClose }: AboutModalProps) {
               />
             </View>
             <View style={styles.headerText}>
-              <Text style={[styles.title, { color: colors.text }]}>About Nihongo Quest</Text>
+              <Text style={[styles.title, { color: colors.text }]}>About Nekolumi</Text>
               <Text style={[styles.version, { color: colors.textMuted }]}>Version {version}</Text>
             </View>
           </View>
@@ -57,7 +57,7 @@ export function AboutModal({ visible, onClose }: AboutModalProps) {
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
           <Text style={[styles.description, { color: colors.textSecondary }]}>
-            Nihongo Quest is your gamified companion for learning Japanese from JLPT N5 to N1
+            Nekolumi is your gamified companion for learning Japanese from JLPT N5 to N1
             through interactive lessons, writing, and speaking practice.
           </Text>
 

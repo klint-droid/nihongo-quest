@@ -16,7 +16,7 @@ export default function PrivacyScreen() {
 
         <Card padding={Spacing.lg} style={styles.card}>
           <Text style={[styles.body, { color: colors.textSecondary }]}>
-            Your privacy matters. This Privacy Policy explains how Nihongo Quest (published by
+            Your privacy matters. This Privacy Policy explains how Nekolumi (published by
             Affinitec) handles information when you use the mobile app and its services.
           </Text>
 
@@ -38,7 +38,7 @@ export default function PrivacyScreen() {
 
           <Text style={[styles.heading, { color: colors.primary }]}>3. Third-Party Services</Text>
           <Text style={[styles.body, { color: colors.textSecondary }]}>
-            Nihongo Quest relies on Google Sign-In for optional OAuth authentication, Groq
+            Nekolumi relies on Google Sign-In for optional OAuth authentication, Groq
             Speech-to-Text for pronunciation scoring, and cloud hosting/database providers over
             HTTPS/TLS. We never sell or rent your personal data.
           </Text>

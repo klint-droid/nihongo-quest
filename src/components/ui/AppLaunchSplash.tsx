@@ -18,7 +18,7 @@ export interface AppLaunchSplashProps {
 const MIN_VISIBLE_MS = 1200;
 
 /**
- * Branded launch loading screen displaying the Nihongo Quest Shiba icon,
+ * Branded launch loading screen displaying the Nekolumi icon,
  * subtle loading state, and "Powered by Affinitec" footer attribution.
  * Smoothly fades out once app hydration completes.
  */
@@ -58,7 +58,7 @@ export function AppLaunchSplash({ ready }: AppLaunchSplashProps) {
   return (
     <Animated.View
       pointerEvents={ready && minElapsed ? 'none' : 'auto'}
-      accessibilityLabel="Loading Nihongo Quest"
+      accessibilityLabel="Loading Nekolumi"
       style={[
         StyleSheet.absoluteFill,
         styles.overlay,
@@ -72,9 +72,9 @@ export function AppLaunchSplash({ ready }: AppLaunchSplashProps) {
           resizeMode="contain"
           accessibilityIgnoresInvertColors
         />
-        <Text style={[styles.title, { color: colors.primary }]}>Nihongo Quest</Text>
+        <Text style={[styles.title, { color: colors.primary }]}>Nekolumi</Text>
         <Text style={[styles.tagline, { color: colors.textMuted }]}>
-          Your Japanese journey starts here
+          Learn Japanese with your little companion.
         </Text>
         <ActivityIndicator
           size="small"

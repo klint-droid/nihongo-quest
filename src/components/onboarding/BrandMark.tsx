@@ -9,12 +9,12 @@ export interface BrandMarkProps {
 }
 
 /**
- * Original Nihongo Quest emblem: forest green tile with soft torii-red rising dot
+ * Original Nekolumi emblem: forest green tile with soft torii-red rising dot
  * and crisp kanji "日" (Japan / Sun / Day).
  */
 export function BrandMark({ showWordmark = true, size = 40 }: BrandMarkProps) {
   return (
-    <View style={styles.row} accessibilityLabel="Nihongo Quest">
+    <View style={styles.row} accessibilityLabel="Nekolumi">
       <View
         style={[
           styles.tile,
@@ -30,8 +30,8 @@ export function BrandMark({ showWordmark = true, size = 40 }: BrandMarkProps) {
       </View>
       {showWordmark ? (
         <View>
-          <Text style={styles.wordmark}>Nihongo Quest</Text>
-          <Text style={styles.jpWordmark}>にほんごクエスト</Text>
+          <Text style={styles.wordmark}>Nekolumi</Text>
+          <Text style={styles.jpWordmark}>ネコルミ</Text>
         </View>
       ) : null}
     </View>
