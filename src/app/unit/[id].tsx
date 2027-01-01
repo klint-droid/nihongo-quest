@@ -15,10 +15,10 @@ import {
   Skeleton,
 } from '@/components/ui';
 import { Layout, Radius, Shadows, Spacing, Typography } from '@/constants/designSystem';
-import { useActiveCourse } from '@/features/learning';
+import { useActiveCourse, useCourseByLevel } from '@/features/learning';
 import { useColorTheme } from '@/hooks/useColorTheme';
 import { useGamificationStore } from '@/stores';
-import { LessonStatus, LessonSummary } from '@/types/learning';
+import { JlptLevel, LessonStatus, LessonSummary } from '@/types/learning';
 import { extractErrorMessage, triggerLightImpact } from '@/utils';
 
 const LESSON_ICON: Record<LessonSummary['type'], keyof typeof Ionicons.glyphMap> = {
@@ -32,11 +32,35 @@ const LESSON_ICON: Record<LessonSummary['type'], keyof typeof Ionicons.glyphMap>
 
 const NODE_OFFSETS = [0, 36, -24, 28, -32];
 
+function parseJlptLevel(raw: string | undefined): JlptLevel {
+  if (raw === 'N4' || raw === 'N3' || raw === 'N2' || raw === 'N1') {
+    return raw;
+  }
+  return 'N5';
+}
+
 export default function UnitDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, level: rawLevel } = useLocalSearchParams<{ id: string; level?: string }>();
+  const level = parseJlptLevel(rawLevel);
   const { colors } = useColorTheme();
   const completedLessonIds = useGamificationStore((state) => state.completedLessonIds);
-  const { data: course, isLoading, error, refetch } = useActiveCourse();
+  const levelQuery = useCourseByLevel(level);
+  const activeQuery = useActiveCourse();
+
+  const isN5 = level === 'N5';
+  const course = isN5 ? (levelQuery.data ?? activeQuery.data) : levelQuery.data;
+  const isLoading = isN5
+    ? levelQuery.isLoading && activeQuery.isLoading
+    : levelQuery.isLoading;
+  const error = isN5
+    ? !course && levelQuery.error && activeQuery.error
+      ? levelQuery.error
+      : null
+    : levelQuery.error;
+  const refetch = () => {
+    void levelQuery.refetch();
+    void activeQuery.refetch();
+  };
 
   if (isLoading) {
     return (
@@ -127,7 +151,7 @@ export default function UnitDetailScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
         <ScreenHeader
-          title={`Unit ${unitIndex + 1}`}
+          title={`${level} • Unit ${unitIndex + 1}`}
           subtitle={unit.japaneseTitle}
           showBack
           rightSlot={
@@ -302,7 +326,7 @@ export default function UnitDetailScreen() {
           <Card
             onPress={() => {
               triggerLightImpact();
-              router.replace({ pathname: '/unit/[id]', params: { id: nextUnit.id } });
+              router.replace({ pathname: '/unit/[id]', params: { id: nextUnit.id, level } });
             }}
             accessibilityLabel={`Open next unit: ${nextUnit.title}`}
             style={[styles.nextUnitCard, { borderColor: colors.border }]}>

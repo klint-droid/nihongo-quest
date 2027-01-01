@@ -1,3 +1,5 @@
+export type JlptLevel = 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
+
 export type ScriptType = 'hiragana' | 'katakana' | 'kanji';
 
 export type LessonType = 'vocabulary' | 'kana' | 'grammar' | 'listening' | 'speaking' | 'review';
@@ -67,8 +69,19 @@ export interface CourseSummary {
   id: string;
   title: string;
   subtitle: string;
-  jlptLevel: 'N5' | 'N4';
+  jlptLevel: JlptLevel;
   units: LearningUnit[];
+}
+
+export interface CourseOverview {
+  id: string;
+  title: string;
+  subtitle: string;
+  jlptLevel: JlptLevel;
+  isActive: boolean;
+  totalUnits: number;
+  totalLessons: number;
+  completedLessons: number;
 }
 
 export interface KanaCharacter {
@@ -87,7 +100,7 @@ export interface GrammarPoint {
   id: string;
   pattern: string;
   title: string;
-  level: 'N5' | 'N4';
+  level: JlptLevel;
   summary: string;
   explanation: string;
   examples: Array<{
