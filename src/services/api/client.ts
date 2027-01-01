@@ -21,17 +21,48 @@ interface RetryableRequestConfig extends InternalAxiosRequestConfig {
 
 function normalizeApiError(error: AxiosError<Partial<ApiErrorResponse>>): ApiErrorResponse {
   if (error.response) {
+    const status = error.response.status;
+    const serverMessage = error.response.data?.message;
+    const hasSafeMessage =
+      typeof serverMessage === 'string' &&
+      serverMessage.trim().length > 0 &&
+      status < 500;
+
+    let message = 'Something went wrong. Please try again.';
+    if (status >= 500) {
+      message = 'Something went wrong on our end. Please try again in a moment.';
+    } else if (hasSafeMessage) {
+      message = serverMessage.trim();
+    } else if (status === 401) {
+      message = 'Your session expired. Please sign in again.';
+    } else if (status === 403) {
+      message = "You don't have permission to perform this action.";
+    } else if (status === 404) {
+      message = "We couldn't find what you were looking for.";
+    } else if (status === 429) {
+      message = 'Too many attempts. Please wait a moment and try again.';
+    }
+
     return {
-      status: error.response.status,
+      status,
       code: error.response.data?.code ?? 'HTTP_ERROR',
-      message: error.response.data?.message ?? error.message ?? 'Server request failed.',
+      message,
       timestamp: error.response.data?.timestamp,
     };
   }
+
+  if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
+    return {
+      status: 0,
+      code: 'TIMEOUT',
+      message: 'Connection timed out. Please check your internet connection and try again.',
+    };
+  }
+
   return {
     status: 0,
     code: 'NETWORK_ERROR',
-    message: 'Unable to reach the Nihongo Quest server. Check your Wi-Fi and backend status.',
+    message: "Can't reach the server right now. Please check your internet connection and try again.",
   };
 }
 

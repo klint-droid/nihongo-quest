@@ -65,7 +65,7 @@ function extractError(error: unknown): string {
       return candidate;
     }
   }
-  return 'Could not complete Google Sign-In. Check your network and backend configuration.';
+  return 'Unable to complete Google Sign-In. Please check your internet connection and try again.';
 }
 
 function extractNativeError(
@@ -88,8 +88,7 @@ function extractNativeError(
     if (error.code === '10' || error.code === 'DEVELOPER_ERROR') {
       return {
         cancelled: false,
-        message:
-          'Google Sign-In configuration mismatch (code 10). Check that your Android OAuth Client ID matches package "com.klint.nihongoquest" and this APK SHA-1 fingerprint.',
+        message: 'Google Sign-In is temporarily unavailable (code 10). Please try email sign-in or update the app.',
       };
     }
   }
@@ -147,8 +146,7 @@ export function useGoogleAuth(): GoogleAuthState {
     if (webClientId.length === 0) {
       return {
         success: false,
-        errorMessage:
-          'Google Sign-In is not configured yet. Add EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID to your environment and rebuild.',
+        errorMessage: 'Google Sign-In is currently unavailable. Please sign in with email instead.',
       };
     }
 
@@ -186,8 +184,7 @@ export function useGoogleAuth(): GoogleAuthState {
           if (!idToken) {
             return {
               success: false,
-              errorMessage:
-                'Google did not return an ID token. Verify EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID is your Web OAuth Client ID.',
+              errorMessage: 'Google Sign-In could not be completed. Please try again.',
             };
           }
 
@@ -211,8 +208,7 @@ export function useGoogleAuth(): GoogleAuthState {
       if (redirectUri.length === 0) {
         return {
           success: false,
-          errorMessage:
-            'Google Sign-In needs an HTTPS callback URL in Expo Go. Set EXPO_PUBLIC_API_BASE_URL to your Render URL.',
+          errorMessage: 'Google Sign-In is unavailable in this mode. Please sign in with email instead.',
         };
       }
 
@@ -277,7 +273,7 @@ export function useGoogleAuth(): GoogleAuthState {
         }
         return {
           success: false,
-          errorMessage: `Google Sign-In error: ${oauthError}. Check your authorized redirect URI in Google Cloud Console.`,
+          errorMessage: 'Google Sign-In could not be completed. Please try again.',
         };
       }
 
@@ -286,7 +282,7 @@ export function useGoogleAuth(): GoogleAuthState {
       if (idToken.length === 0) {
         return {
           success: false,
-          errorMessage: 'Google did not return an ID token. Check your Web OAuth Client ID setup.',
+          errorMessage: 'Google Sign-In could not be completed. Please try again.',
         };
       }
 

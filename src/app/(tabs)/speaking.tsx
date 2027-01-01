@@ -159,7 +159,10 @@ export default function SpeakingScreen() {
       void queryClient.invalidateQueries({ queryKey: ['progress', 'weekly'] });
     } catch (err) {
       setAssessmentMessage(
-        extractApiMessage(err, 'Could not score pronunciation. Add GROQ_API_KEY to backend/.env.'),
+        extractApiMessage(
+          err,
+          'Pronunciation scoring is unavailable right now. Please check your connection and try again.',
+        ),
       );
     } finally {
       setIsAssessing(false);

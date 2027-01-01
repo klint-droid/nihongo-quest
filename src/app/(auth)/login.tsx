@@ -21,7 +21,7 @@ function extractApiError(error: unknown): string {
       return candidate;
     }
   }
-  return 'Could not sign in. Make sure the Spring Boot server is running.';
+  return "Can't reach the server right now. Please check your internet connection and try again.";
 }
 
 export default function LoginScreen() {
