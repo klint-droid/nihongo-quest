@@ -22,6 +22,7 @@ export default function WritingPracticeScreen() {
   const [strokeCount, setStrokeCount] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [isDrawing, setIsDrawing] = useState(false);
 
   if (isLoading || !characters) {
     return (
@@ -37,6 +38,7 @@ export default function WritingPracticeScreen() {
     setSelectedIndex(nextIdx);
     setStrokeCount(0);
     setSavedNotice(null);
+    setIsDrawing(false);
   };
 
   const handleSavePractice = async () => {
@@ -62,10 +64,13 @@ export default function WritingPracticeScreen() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        scrollEnabled={!isDrawing}
+        contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}>
         <ScreenHeader
           title="Writing Practice"
-          subtitle="Trace Japanese characters with Skia"
+          subtitle="Trace Japanese characters step by step"
           showBack
           rightSlot={<Badge label={`${current.strokeCount} strokes`} tone="writing" />}
         />
@@ -136,6 +141,7 @@ export default function WritingPracticeScreen() {
           guideCharacter={current.character}
           showGuide={showGuide}
           onStrokeComplete={(count) => setStrokeCount(count)}
+          onDrawingStateChange={setIsDrawing}
         />
 
         <Button

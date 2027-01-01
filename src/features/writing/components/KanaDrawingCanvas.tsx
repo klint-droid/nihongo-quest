@@ -1,7 +1,8 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   GestureResponderEvent,
   LayoutChangeEvent,
+  PanResponder,
   Platform,
   StyleSheet,
   Text,
@@ -16,6 +17,7 @@ export interface KanaDrawingCanvasProps {
   guideCharacter: string;
   showGuide: boolean;
   onStrokeComplete?: (strokeCount: number) => void;
+  onDrawingStateChange?: (isDrawing: boolean) => void;
 }
 
 interface StrokePoint {
@@ -164,48 +166,114 @@ export function KanaDrawingCanvas({
   guideCharacter,
   showGuide,
   onStrokeComplete,
+  onDrawingStateChange,
 }: KanaDrawingCanvasProps) {
   const { colors } = useColorTheme();
   const [size, setSize] = useState(280);
+  const sizeRef = useRef(280);
   const [strokes, setStrokes] = useState<StrokePath[]>([]);
   const [activeStroke, setActiveStroke] = useState<StrokePath>([]);
   const activeStrokeRef = useRef<StrokePath>([]);
+  const drawingStateCbRef = useRef(onDrawingStateChange);
+  const strokeCompleteCbRef = useRef(onStrokeComplete);
+
+  useEffect(() => {
+    drawingStateCbRef.current = onDrawingStateChange;
+  }, [onDrawingStateChange]);
+
+  useEffect(() => {
+    strokeCompleteCbRef.current = onStrokeComplete;
+  }, [onStrokeComplete]);
 
   const skiaRuntime = useMemo(() => loadSkiaSafely(), []);
+
+  useEffect(() => {
+    return () => {
+      drawingStateCbRef.current?.(false);
+    };
+  }, []);
 
   const handleLayout = (event: LayoutChangeEvent) => {
     const measured = Math.min(event.nativeEvent.layout.width, 320);
     if (measured > 120) {
+      sizeRef.current = measured;
       setSize(measured);
     }
   };
 
-  const startTouch = (event: GestureResponderEvent) => {
+  const clampPoint = (event: GestureResponderEvent): StrokePoint => {
     const { locationX, locationY } = event.nativeEvent;
-    const initial = [{ x: locationX, y: locationY }];
-    activeStrokeRef.current = initial;
-    setActiveStroke(initial);
+    const max = sizeRef.current;
+    return {
+      x: Math.max(0, Math.min(max, locationX)),
+      y: Math.max(0, Math.min(max, locationY)),
+    };
   };
 
-  const moveTouch = (event: GestureResponderEvent) => {
-    const { locationX, locationY } = event.nativeEvent;
-    const next = [...activeStrokeRef.current, { x: locationX, y: locationY }];
-    activeStrokeRef.current = next;
-    setActiveStroke(next);
-  };
-
-  const endTouch = () => {
-    const finished = activeStrokeRef.current;
-    if (finished.length > 0) {
-      setStrokes((prev) => {
-        const updated = [...prev, finished];
-        onStrokeComplete?.(updated.length);
-        return updated;
-      });
-    }
-    activeStrokeRef.current = [];
-    setActiveStroke([]);
-  };
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onStartShouldSetPanResponderCapture: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponderCapture: () => true,
+        onPanResponderTerminationRequest: () => false,
+        onShouldBlockNativeResponder: () => true,
+        onPanResponderGrant: (event) => {
+          drawingStateCbRef.current?.(true);
+          const initial = [clampPoint(event)];
+          activeStrokeRef.current = initial;
+          setActiveStroke(initial);
+        },
+        onPanResponderMove: (event) => {
+          if (activeStrokeRef.current.length === 0) {
+            drawingStateCbRef.current?.(true);
+            const initial = [clampPoint(event)];
+            activeStrokeRef.current = initial;
+            setActiveStroke(initial);
+            return;
+          }
+          const point = clampPoint(event);
+          const last = activeStrokeRef.current[activeStrokeRef.current.length - 1];
+          const dx = point.x - last.x;
+          const dy = point.y - last.y;
+          // Skip duplicate micro-jitter points to keep strokes smooth and light
+          if (dx * dx + dy * dy < 1.5) {
+            return;
+          }
+          const next = [...activeStrokeRef.current, point];
+          activeStrokeRef.current = next;
+          setActiveStroke(next);
+        },
+        onPanResponderRelease: () => {
+          drawingStateCbRef.current?.(false);
+          const finished = activeStrokeRef.current;
+          if (finished.length > 0) {
+            setStrokes((prev) => {
+              const updated = [...prev, finished];
+              strokeCompleteCbRef.current?.(updated.length);
+              return updated;
+            });
+          }
+          activeStrokeRef.current = [];
+          setActiveStroke([]);
+        },
+        onPanResponderTerminate: () => {
+          drawingStateCbRef.current?.(false);
+          const finished = activeStrokeRef.current;
+          if (finished.length > 0) {
+            setStrokes((prev) => {
+              const updated = [...prev, finished];
+              strokeCompleteCbRef.current?.(updated.length);
+              return updated;
+            });
+          }
+          activeStrokeRef.current = [];
+          setActiveStroke([]);
+        },
+      }),
+    [],
+  );
 
   const handleUndo = () => {
     setStrokes((prev) => prev.slice(0, -1));
@@ -242,12 +310,7 @@ export function KanaDrawingCanvas({
     <View style={styles.wrapper}>
       <View
         onLayout={handleLayout}
-        onStartShouldSetResponder={() => true}
-        onMoveShouldSetResponder={() => true}
-        onResponderGrant={startTouch}
-        onResponderMove={moveTouch}
-        onResponderRelease={endTouch}
-        onResponderTerminate={endTouch}
+        {...panResponder.panHandlers}
         accessibilityLabel={`Drawing canvas for ${guideCharacter}`}
         accessibilityHint="Trace the Japanese character with your finger"
         style={[
@@ -269,40 +332,42 @@ export function KanaDrawingCanvas({
           </View>
         ) : null}
 
-        {skiaRuntime ? (
-          <skiaRuntime.Canvas style={StyleSheet.absoluteFill}>
-            <skiaRuntime.Line
-              p1={skiaRuntime.vec(half, 12)}
-              p2={skiaRuntime.vec(half, size - 12)}
-              color={colors.border}
-              strokeWidth={1.5}
-            />
-            <skiaRuntime.Line
-              p1={skiaRuntime.vec(12, half)}
-              p2={skiaRuntime.vec(size - 12, half)}
-              color={colors.border}
-              strokeWidth={1.5}
-            />
-            {skiaPaths.map((path, index) => (
-              <skiaRuntime.Path
-                key={`stroke-${index}`}
-                path={path}
-                color={colors.text}
-                style="stroke"
-                strokeWidth={10}
-                strokeJoin="round"
-                strokeCap="round"
+        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+          {skiaRuntime ? (
+            <skiaRuntime.Canvas style={StyleSheet.absoluteFill}>
+              <skiaRuntime.Line
+                p1={skiaRuntime.vec(half, 12)}
+                p2={skiaRuntime.vec(half, size - 12)}
+                color={colors.border}
+                strokeWidth={1.5}
               />
-            ))}
-          </skiaRuntime.Canvas>
-        ) : (
-          <FallbackStrokeLayer
-            strokes={allStrokes}
-            color={colors.text}
-            gridSize={size}
-            gridColor={colors.border}
-          />
-        )}
+              <skiaRuntime.Line
+                p1={skiaRuntime.vec(12, half)}
+                p2={skiaRuntime.vec(size - 12, half)}
+                color={colors.border}
+                strokeWidth={1.5}
+              />
+              {skiaPaths.map((path, index) => (
+                <skiaRuntime.Path
+                  key={`stroke-${index}`}
+                  path={path}
+                  color={colors.text}
+                  style="stroke"
+                  strokeWidth={10}
+                  strokeJoin="round"
+                  strokeCap="round"
+                />
+              ))}
+            </skiaRuntime.Canvas>
+          ) : (
+            <FallbackStrokeLayer
+              strokes={allStrokes}
+              color={colors.text}
+              gridSize={size}
+              gridColor={colors.border}
+            />
+          )}
+        </View>
       </View>
 
       <View style={styles.controlsRow}>
