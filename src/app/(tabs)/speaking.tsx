@@ -15,7 +15,10 @@ import { useColorTheme, useLessonAudio, useVoiceRecorder } from '@/hooks';
 import { speakingApi, SpeakingAssessmentResult } from '@/services/api/speakingApi';
 import { useAuthStore, useGamificationStore } from '@/stores';
 import { ApiErrorResponse } from '@/types/api';
-import { extractErrorMessage } from '@/utils';
+import { JlptLevel } from '@/types/learning';
+import { extractErrorMessage, triggerLightImpact } from '@/utils';
+
+const LEVEL_FILTERS: ReadonlyArray<'ALL' | JlptLevel> = ['ALL', 'N5', 'N4', 'N3', 'N2', 'N1'];
 
 function extractApiMessage(error: unknown, fallback: string): string {
   if (typeof error === 'object' && error !== null && 'message' in error) {
@@ -34,7 +37,9 @@ export default function SpeakingScreen() {
   const fetchServerStats = useGamificationStore((state) => state.fetchServerStats);
   const awardXp = useGamificationStore((state) => state.awardXp);
 
-  const { data: prompts, isLoading, error, refetch } = useSpeakingPrompts();
+  const [selectedLevel, setSelectedLevel] = useState<'ALL' | JlptLevel>('ALL');
+  const apiLevel = selectedLevel === 'ALL' ? undefined : selectedLevel;
+  const { data: prompts, isLoading, error, refetch } = useSpeakingPrompts(apiLevel);
   const { isPlaying, lastPlayedLabel, playSample, stop: stopTts } = useLessonAudio();
   const recorder = useVoiceRecorder();
 
@@ -259,7 +264,45 @@ export default function SpeakingScreen() {
           />
         ) : null}
 
-        {/* Filter chips */}
+        {/* JLPT Level filter chips */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.levelFilterRow}>
+          {LEVEL_FILTERS.map((level) => {
+            const active = selectedLevel === level;
+            return (
+              <Pressable
+                key={level}
+                onPress={() => {
+                  triggerLightImpact();
+                  cancelCompare();
+                  resetFeedback();
+                  setSelectedLevel(level);
+                  setActivePromptId(null);
+                }}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                style={[
+                  styles.filterChip,
+                  {
+                    backgroundColor: active ? colors.primary : colors.surface,
+                    borderColor: active ? colors.primary : colors.border,
+                  },
+                ]}>
+                <Text
+                  style={[
+                    styles.filterChipText,
+                    { color: active ? '#FFFFFF' : colors.textSecondary },
+                  ]}>
+                  {level === 'ALL' ? 'All Levels' : level}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        {/* Category filter chips */}
         <View style={styles.filterRow}>
           {(
             [
@@ -336,6 +379,10 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: Layout.maxContentWidth,
     alignSelf: 'center',
+  },
+  levelFilterRow: {
+    gap: Spacing.sm,
+    paddingVertical: 2,
   },
   filterRow: {
     flexDirection: 'row',
