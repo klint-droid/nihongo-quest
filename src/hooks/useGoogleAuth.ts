@@ -3,7 +3,7 @@ import * as Crypto from 'expo-crypto';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useMemo, useState } from 'react';
-import { Platform } from 'react-native';
+import { Platform, TurboModuleRegistry } from 'react-native';
 
 import { authApi } from '@/services/api/authApi';
 import { getApiConfig } from '@/services/api/config';
@@ -28,6 +28,10 @@ function loadNativeGoogleSignIn(): NativeGoogleSignInModule | null {
   }
   // Never load native Google Sign-In inside Expo Go (module is not bundled there).
   if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) {
+    return null;
+  }
+  // Check the native binary before requiring so Expo Go never triggers getEnforcing().
+  if (TurboModuleRegistry.get('RNGoogleSignin') == null) {
     return null;
   }
   if (cachedNativeModule !== undefined) {
