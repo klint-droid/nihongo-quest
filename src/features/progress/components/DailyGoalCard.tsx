@@ -118,7 +118,7 @@ export function DailyGoalCard({
                   : colors.surfaceWarm,
               },
             ]}>
-            <MochiMascot size={54} mood={isGoalMet ? 'cheering' : 'happy'} />
+            <MochiMascot size={62} mood={isGoalMet ? 'cheering' : 'happy'} />
           </View>
         </View>
 

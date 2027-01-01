@@ -10,7 +10,7 @@ export function WelcomeHeroArt() {
     <View style={styles.stage} accessibilityLabel="Nekolumi mascot illustration">
       <View style={[styles.haloLarge, { backgroundColor: Palette.greenLight }]} />
       <View style={[styles.haloInner, { backgroundColor: '#FFFFFF' }, Shadows.floating]}>
-        <MochiMascot size={112} mood="cheering" />
+        <MochiMascot size={124} mood="cheering" />
       </View>
 
       <View style={[styles.floatChip, styles.chipTopLeft, Shadows.card]}>
