@@ -61,7 +61,18 @@ export default function RegisterScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.flex}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <ScreenHeader title="Create Account" subtitle="Save your Japanese progress" showBack />
+          <ScreenHeader
+            title="Create Account"
+            subtitle="Save your Japanese progress"
+            showBack
+            onBack={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/(auth)/welcome');
+              }
+            }}
+          />
 
           <View style={styles.brandCenter}>
             <BrandMark size={38} />

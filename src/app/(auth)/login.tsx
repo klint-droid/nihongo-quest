@@ -61,7 +61,17 @@ export default function LoginScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.flex}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <ScreenHeader title="Welcome Back" showBack />
+          <ScreenHeader
+            title="Welcome Back"
+            showBack
+            onBack={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/(auth)/welcome');
+              }
+            }}
+          />
 
           <View style={styles.mascotBlock}>
             <MochiMascot size={74} mood="happy" speechBubble="Okaeri! Ready to study?" />

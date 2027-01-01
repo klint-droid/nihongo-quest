@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ReminderPicker } from '@/components/onboarding';
@@ -140,13 +140,27 @@ export default function SettingsScreen() {
           variant="outline"
           pill
           fullWidth
-          onPress={async () => {
-            if (isSignedIn) {
-              await signOut();
-              router.replace('/(auth)/login');
-            } else {
+          onPress={() => {
+            if (!isSignedIn) {
               router.push('/(auth)/welcome');
+              return;
             }
+            Alert.alert('Log Out', 'Are you sure you want to log out of Nihongo Quest?', [
+              { text: 'Cancel', style: 'cancel' },
+              {
+                text: 'Log Out',
+                style: 'destructive',
+                onPress: () => {
+                  void (async () => {
+                    await signOut();
+                    if (router.canDismiss()) {
+                      router.dismissAll();
+                    }
+                    router.replace('/(auth)/login');
+                  })();
+                },
+              },
+            ]);
           }}
         />
       </ScrollView>

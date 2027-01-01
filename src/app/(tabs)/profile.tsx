@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Badge, Button, Card, Input, ScreenHeader, WeeklyActivityChart } from '@/components/ui';
@@ -23,6 +23,7 @@ export default function ProfileScreen() {
     useProfileSummary();
   const isSignedIn = useAuthStore((state) => state.isSignedIn);
   const setUserProfile = useAuthStore((state) => state.setUserProfile);
+  const signOut = useAuthStore((state) => state.signOut);
   const setDailyXpTarget = useGamificationStore((state) => state.setDailyXpTarget);
   const { data: achievements } = useAchievements();
 
@@ -205,17 +206,46 @@ export default function ProfileScreen() {
           </Card>
 
           <Card
-            onPress={() => router.push('/(auth)/login')}
-            accessibilityLabel="Sign in or register preview"
+            onPress={() => {
+              if (!isSignedIn) {
+                router.push('/(auth)/login');
+                return;
+              }
+              Alert.alert('Log Out', 'Are you sure you want to log out of Nihongo Quest?', [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                  text: 'Log Out',
+                  style: 'destructive',
+                  onPress: () => {
+                    void (async () => {
+                      await signOut();
+                      if (router.canDismiss()) {
+                        router.dismissAll();
+                      }
+                      router.replace('/(auth)/login');
+                    })();
+                  },
+                },
+              ]);
+            }}
+            accessibilityLabel={isSignedIn ? 'Log out' : 'Sign in or register'}
             padding={Spacing.md}>
             <View style={styles.menuRow}>
               <View style={[styles.menuIcon, { backgroundColor: Palette.redSoft }]}>
-                <Ionicons name="log-in-outline" size={20} color={Palette.redDeep} />
+                <Ionicons
+                  name={isSignedIn ? 'log-out-outline' : 'log-in-outline'}
+                  size={20}
+                  color={Palette.redDeep}
+                />
               </View>
               <View style={styles.menuTextCol}>
-                <Text style={[styles.menuTitle, { color: colors.text }]}>Sign In / Register</Text>
+                <Text style={[styles.menuTitle, { color: colors.text }]}>
+                  {isSignedIn ? 'Log Out' : 'Sign In / Register'}
+                </Text>
                 <Text style={[styles.menuSub, { color: colors.textMuted }]}>
-                  Preview authentication screens
+                  {isSignedIn
+                    ? `Signed in as ${user.email}`
+                    : 'Sync your progress across devices'}
                 </Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
