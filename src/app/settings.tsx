@@ -135,6 +135,17 @@ export default function SettingsScreen() {
           ) : null}
         </View>
 
+        <Card style={styles.groupCard}>
+          <Text style={[styles.groupTitle, { color: colors.textMuted }]}>About</Text>
+          <Button
+            title="Open Source Licenses"
+            variant="ghost"
+            size="sm"
+            leftIcon="document-text-outline"
+            onPress={() => router.push('/licenses')}
+          />
+        </Card>
+
         <Button
           title={isSignedIn ? 'Log Out' : 'Log In / Get Started'}
           variant="outline"

@@ -1,3 +1,18 @@
+Copyright (c) 2026-2027 Nihongo Quest. All rights reserved.
+
+This project contains original application code, design assets, and content
+created for Nihongo Quest. All rights are reserved by the project owner unless
+explicitly stated otherwise.
+
+Third-party open-source dependencies used by this application remain under
+their respective licenses as documented in THIRD_PARTY_NOTICES.md.
+
+-------------------------------------------------------------------------------
+Derived Template Notice (Expo)
+-------------------------------------------------------------------------------
+Portions of the initial project scaffold were generated from an Expo starter
+template licensed under the MIT License:
+
 The MIT License (MIT)
 
 Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)

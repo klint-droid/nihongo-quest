@@ -122,6 +122,7 @@ function RootNavigator() {
         <Stack.Screen name="achievements" />
         <Stack.Screen name="notifications" />
         <Stack.Screen name="settings" />
+        <Stack.Screen name="licenses" />
       </Stack>
     </>
   );
