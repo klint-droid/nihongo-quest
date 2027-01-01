@@ -16,7 +16,7 @@ export interface AppLaunchSplashProps {
   fontsReady?: boolean;
 }
 
-const MIN_VISIBLE_MS = 1200;
+const MIN_VISIBLE_MS = 3000;
 
 /**
  * Branded launch loading screen displaying the Nekolumi icon,
@@ -138,8 +138,8 @@ const styles = StyleSheet.create({
     gap: Spacing.xs + 2,
   },
   logo: {
-    width: 156,
-    height: 156,
+    width: 180,
+    height: 180,
     marginBottom: Spacing.sm,
   },
   title: {
