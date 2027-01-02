@@ -13,6 +13,20 @@ const appJson = require('./app.json');
 module.exports = () => {
   const base = appJson.expo;
   const profile = process.env.EAS_BUILD_PROFILE;
+  const explicitVersionCode = Number(process.env.ANDROID_VERSION_CODE);
+  const runNumber = Number(process.env.GITHUB_RUN_NUMBER);
+  const baseVersionCode =
+    typeof base.android?.versionCode === 'number' ? base.android.versionCode : 2;
+  const androidVersionCode =
+    Number.isInteger(explicitVersionCode) && explicitVersionCode > 0
+      ? explicitVersionCode
+      : Number.isInteger(runNumber) && runNumber > 0
+        ? runNumber + 1
+        : baseVersionCode;
+  const android = {
+    ...base.android,
+    versionCode: androidVersionCode,
+  };
   const isArm64Only =
     profile === 'development' ||
     profile === 'preview' ||
@@ -40,12 +54,14 @@ module.exports = () => {
   if (!isArm64Only) {
     return {
       ...base,
+      android,
       updates,
     };
   }
 
   return {
     ...base,
+    android,
     updates,
     plugins: [
       ...basePlugins,

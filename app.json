@@ -12,6 +12,7 @@
     },
     "android": {
       "package": "com.klint.nihongoquest",
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#4FA85A",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
