@@ -192,24 +192,6 @@ export default function ProfileScreen() {
           </Card>
 
           <Card
-            onPress={() => router.push('/settings')}
-            accessibilityLabel="Application settings"
-            padding={Spacing.md}>
-            <View style={styles.menuRow}>
-              <View style={[styles.menuIcon, { backgroundColor: Palette.skySoft }]}>
-                <Ionicons name="options" size={20} color={Palette.skyInk} />
-              </View>
-              <View style={styles.menuTextCol}>
-                <Text style={[styles.menuTitle, { color: colors.text }]}>Settings</Text>
-                <Text style={[styles.menuSub, { color: colors.textMuted }]}>
-                  Audio, romaji &amp; offline options
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-            </View>
-          </Card>
-
-          <Card
             onPress={() => router.push('/(auth)/onboarding')}
             accessibilityLabel="Learning goal setup"
             padding={Spacing.md}>
