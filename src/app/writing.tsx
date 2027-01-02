@@ -1,5 +1,6 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useQueryClient } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,7 +9,7 @@ import { Layout, Radius, Spacing, TouchTarget, Typography } from '@/constants/de
 import { KanaDrawingCanvas, useKanaCharacters } from '@/features/writing';
 import { useColorTheme } from '@/hooks/useColorTheme';
 import { progressApi } from '@/services/api/progressApi';
-import { useAuthStore, useGamificationStore } from '@/stores';
+import { useAuthStore, useGamificationStore, useWritingStore } from '@/stores';
 
 export default function WritingPracticeScreen() {
   const { colors } = useColorTheme();
@@ -17,12 +18,22 @@ export default function WritingPracticeScreen() {
   const awardXp = useGamificationStore((state) => state.awardXp);
   const applyServerStats = useGamificationStore((state) => state.applyServerStats);
   const { data: characters, isLoading } = useKanaCharacters();
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const [showGuide, setShowGuide] = useState(true);
+  const selectedKanaId = useWritingStore((state) => state.selectedKanaId);
+  const showGuide = useWritingStore((state) => state.showGuide);
+  const completedKanaIds = useWritingStore((state) => state.completedKanaIds);
+  const hydrateWriting = useWritingStore((state) => state.hydrate);
+  const setSelectedKanaId = useWritingStore((state) => state.setSelectedKanaId);
+  const setShowGuide = useWritingStore((state) => state.setShowGuide);
+  const markCompleted = useWritingStore((state) => state.markCompleted);
+
   const [strokeCount, setStrokeCount] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [isDrawing, setIsDrawing] = useState(false);
+
+  useEffect(() => {
+    void hydrateWriting();
+  }, [hydrateWriting]);
 
   if (isLoading || !characters) {
     return (
@@ -32,10 +43,18 @@ export default function WritingPracticeScreen() {
     );
   }
 
+  const foundIndex = selectedKanaId
+    ? characters.findIndex((item) => item.id === selectedKanaId)
+    : -1;
+  const selectedIndex = foundIndex >= 0 ? foundIndex : 0;
   const current = characters[selectedIndex] ?? characters[0];
+  const practicedCount = characters.filter((item) => completedKanaIds.includes(item.id)).length;
 
   const handleSelectIndex = (nextIdx: number) => {
-    setSelectedIndex(nextIdx);
+    const nextChar = characters[nextIdx];
+    if (nextChar) {
+      setSelectedKanaId(nextChar.id);
+    }
     setStrokeCount(0);
     setSavedNotice(null);
     setIsDrawing(false);
@@ -53,9 +72,11 @@ export default function WritingPracticeScreen() {
       } else {
         awardXp(5);
       }
+      markCompleted(current.id);
       setSavedNotice('Practice saved! +5 XP');
     } catch {
       awardXp(5);
+      markCompleted(current.id);
       setSavedNotice('Saved locally (+5 XP)');
     } finally {
       setIsSaving(false);
@@ -70,7 +91,7 @@ export default function WritingPracticeScreen() {
         showsVerticalScrollIndicator={false}>
         <ScreenHeader
           title="Writing Practice"
-          subtitle="Trace Japanese characters step by step"
+          subtitle={`${practicedCount} of ${characters.length} characters practiced`}
           showBack
           rightSlot={<Badge label={`${current.strokeCount} strokes`} tone="writing" />}
         />
@@ -82,19 +103,37 @@ export default function WritingPracticeScreen() {
           contentContainerStyle={styles.pickerRow}>
           {characters.map((item, idx) => {
             const active = idx === selectedIndex;
+            const done = completedKanaIds.includes(item.id);
             return (
               <Pressable
                 key={item.id}
                 onPress={() => handleSelectIndex(idx)}
                 accessibilityRole="button"
-                accessibilityLabel={`Practice ${item.character}, ${item.romaji}`}
+                accessibilityLabel={`Practice ${item.character}, ${item.romaji}${done ? ', practiced' : ''}`}
                 style={[
                   styles.charChip,
                   {
                     backgroundColor: active ? colors.writing : colors.surface,
-                    borderColor: active ? colors.writingBorder : colors.borderStrong,
+                    borderColor: active
+                      ? colors.writingBorder
+                      : done
+                        ? colors.successBright
+                        : colors.borderStrong,
                   },
                 ]}>
+                {done ? (
+                  <View
+                    style={[
+                      styles.doneBadge,
+                      { backgroundColor: active ? colors.surface : colors.successBright },
+                    ]}>
+                    <Ionicons
+                      name="checkmark"
+                      size={10}
+                      color={active ? colors.writing : colors.surface}
+                    />
+                  </View>
+                ) : null}
                 <Text
                   style={[
                     styles.charChipText,
@@ -128,7 +167,7 @@ export default function WritingPracticeScreen() {
               title={showGuide ? 'Hide Guide' : 'Show Guide'}
               variant="outline"
               size="md"
-              onPress={() => setShowGuide((prev) => !prev)}
+              onPress={() => setShowGuide(!showGuide)}
             />
           </View>
           <Text style={[styles.exampleText, { color: colors.writing }]}>
@@ -203,6 +242,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 6,
+    position: 'relative',
+  },
+  doneBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   charChipText: {
     ...Typography.h2,
