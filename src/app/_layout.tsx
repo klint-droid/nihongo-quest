@@ -16,6 +16,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppLaunchSplash } from '@/components/ui/AppLaunchSplash';
 import { hydrateLearningCache } from '@/features/learning/hooks';
+import { hydrateSpeakingCache } from '@/features/speaking/hooks';
 import { useColorTheme } from '@/hooks/useColorTheme';
 import { getApiConfig } from '@/services/api/config';
 import { getLocalDatabase } from '@/services/storage/database';
@@ -71,8 +72,9 @@ function RootNavigator() {
     if (!sessionRestored) {
       return;
     }
-    // Hydrate cached N5–N1 courses & lessons from SQLite for instant startup rendering.
+    // Hydrate cached N5–N1 courses, lessons & speaking prompts from SQLite for instant rendering.
     void hydrateLearningCache(queryClient, userId);
+    void hydrateSpeakingCache(queryClient);
   }, [sessionRestored, userId]);
 
   useEffect(() => {

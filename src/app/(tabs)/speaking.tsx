@@ -62,31 +62,6 @@ export default function SpeakingScreen() {
     };
   }, []);
 
-  if (isLoading) {
-    return (
-      <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
-        <View style={styles.scrollContent}>
-          <Skeleton height={44} width="65%" />
-          <Skeleton height={290} borderRadius={Radius.xl} />
-          <Skeleton height={180} borderRadius={Radius.xl} />
-        </View>
-      </SafeAreaView>
-    );
-  }
-
-  if (error) {
-    return (
-      <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
-        <ErrorState
-          message={extractErrorMessage(error)}
-          onRetry={() => {
-            void refetch();
-          }}
-        />
-      </SafeAreaView>
-    );
-  }
-
   const promptList = prompts ?? [];
   const filteredPrompts =
     filterCategory === 'all'
@@ -94,6 +69,8 @@ export default function SpeakingScreen() {
       : promptList.filter((item) => item.category === filterCategory);
   const activePrompt =
     promptList.find((item) => item.id === activePromptId) ?? filteredPrompts[0] ?? promptList[0] ?? null;
+  const showInlineLoading = isLoading && !prompts;
+  const showInlineError = Boolean(error) && !prompts;
 
   const cancelCompare = () => {
     if (compareTimerRef.current) {
@@ -217,7 +194,16 @@ export default function SpeakingScreen() {
           }
         />
 
-        {activePrompt ? (
+        {showInlineLoading ? (
+          <Skeleton height={260} borderRadius={Radius.xl} />
+        ) : showInlineError ? (
+          <ErrorState
+            message={extractErrorMessage(error)}
+            onRetry={() => {
+              void refetch();
+            }}
+          />
+        ) : activePrompt ? (
           <SpeechMatchStudio
             prompt={activePrompt}
             isRecording={recorder.isRecording}
@@ -338,7 +324,13 @@ export default function SpeakingScreen() {
         </View>
 
         <View style={styles.list}>
-          {filteredPrompts.map((prompt) => (
+          {showInlineLoading ? (
+            <>
+              <Skeleton height={116} borderRadius={Radius.xl} />
+              <Skeleton height={116} borderRadius={Radius.xl} />
+            </>
+          ) : (
+            filteredPrompts.map((prompt) => (
             <SpeakingPromptCard
               key={prompt.id}
               prompt={prompt}
@@ -360,7 +352,8 @@ export default function SpeakingScreen() {
                 void handleToggleMic(prompt.id);
               }}
             />
-          ))}
+            ))
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
