@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -14,9 +15,14 @@ import {
   Skeleton,
 } from '@/components/ui';
 import { Layout, Palette, Radius, Spacing, Typography } from '@/constants/designSystem';
-import { useActiveCourse, useCourseByLevel, useCourses } from '@/features/learning';
+import {
+  prefetchCourseLevel,
+  useActiveCourse,
+  useCourseByLevel,
+  useCourses,
+} from '@/features/learning';
 import { useColorTheme } from '@/hooks/useColorTheme';
-import { useGamificationStore } from '@/stores';
+import { useAuthStore, useGamificationStore } from '@/stores';
 import { JlptLevel, LessonStatus } from '@/types/learning';
 import { extractErrorMessage, triggerLightImpact } from '@/utils';
 
@@ -30,28 +36,50 @@ const JLPT_LEVELS: ReadonlyArray<{ level: JlptLevel; label: string }> = [
 
 export default function LearnScreen() {
   const { colors } = useColorTheme();
+  const queryClient = useQueryClient();
+  const userId = useAuthStore((state) => (state.isSignedIn ? state.user.id : 'guest'));
   const [selectedLevel, setSelectedLevel] = useState<JlptLevel>('N5');
   const completedLessonIds = useGamificationStore((state) => state.completedLessonIds);
 
   const { data: coursesOverview } = useCourses();
-  const activeQuery = useActiveCourse();
   const levelQuery = useCourseByLevel(selectedLevel);
 
-  // Use the always-available N5 active endpoint as fallback while newer backend levels deploy.
+  // Only fall back to /course/active if /courses/N5 actually errors (avoids duplicate fetch).
   const isN5 = selectedLevel === 'N5';
+  const activeQuery = useActiveCourse(isN5 && levelQuery.isError);
   const course = isN5 ? (levelQuery.data ?? activeQuery.data) : levelQuery.data;
   const isLoading = isN5
-    ? levelQuery.isLoading && activeQuery.isLoading
+    ? levelQuery.isLoading || (levelQuery.isError && !levelQuery.data && activeQuery.isLoading)
     : levelQuery.isLoading;
   const error = isN5
-    ? !course && levelQuery.error && activeQuery.error
+    ? !course && levelQuery.isError && activeQuery.isError
       ? levelQuery.error
       : null
     : levelQuery.error;
 
+  const hasCourse = Boolean(course);
+
+  // Silently warm N4–N1 in the background after the initial course loads.
+  useEffect(() => {
+    if (!hasCourse) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      const others: JlptLevel[] = ['N4', 'N3', 'N2', 'N1'];
+      for (const lvl of others) {
+        if (lvl !== selectedLevel) {
+          void prefetchCourseLevel(queryClient, userId, lvl);
+        }
+      }
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [hasCourse, queryClient, selectedLevel, userId]);
+
   const refetch = () => {
-    void activeQuery.refetch();
     void levelQuery.refetch();
+    if (isN5 && levelQuery.isError) {
+      void activeQuery.refetch();
+    }
   };
 
   const getLevelProgress = (level: JlptLevel) => {

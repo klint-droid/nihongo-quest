@@ -15,7 +15,9 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppLaunchSplash } from '@/components/ui/AppLaunchSplash';
+import { hydrateLearningCache } from '@/features/learning/hooks';
 import { useColorTheme } from '@/hooks/useColorTheme';
+import { getApiConfig } from '@/services/api/config';
 import { getLocalDatabase } from '@/services/storage/database';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useGamificationStore } from '@/stores/useGamificationStore';
@@ -44,6 +46,7 @@ function RootNavigator() {
   const hydrateOnboarding = useOnboardingStore((state) => state.hydrate);
   const restoreSession = useAuthStore((state) => state.restoreSession);
   const isSignedIn = useAuthStore((state) => state.isSignedIn);
+  const userId = useAuthStore((state) => (state.isSignedIn ? state.user.id : 'guest'));
   const sessionRestored = useAuthStore((state) => state.sessionRestored);
   const fetchServerStats = useGamificationStore((state) => state.fetchServerStats);
   const flushPendingSync = useGamificationStore((state) => state.flushPendingSync);
@@ -54,11 +57,23 @@ function RootNavigator() {
   const lastRedirectRef = useRef<string | null>(null);
 
   useEffect(() => {
+    // Wake the backend server during the 3s launch splash so Learn loads faster.
+    const { baseUrl } = getApiConfig();
+    fetch(`${baseUrl.replace(/\/+$/, '')}/health`).catch(() => undefined);
+
     void Promise.all([
       getLocalDatabase().then(() => hydrateOnboarding()),
       restoreSession(),
     ]);
   }, [hydrateOnboarding, restoreSession]);
+
+  useEffect(() => {
+    if (!sessionRestored) {
+      return;
+    }
+    // Hydrate cached N5–N1 courses & lessons from SQLite for instant startup rendering.
+    void hydrateLearningCache(queryClient, userId);
+  }, [sessionRestored, userId]);
 
   useEffect(() => {
     if (!isSignedIn) {
