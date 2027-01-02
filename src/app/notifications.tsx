@@ -15,7 +15,12 @@ import {
   formatReminderTime,
   WEEKDAY_OPTIONS,
 } from '@/services/notifications/reminderService';
-import { useGamificationStore, useOnboardingStore } from '@/stores';
+import {
+  buildTodayNotificationIds,
+  useGamificationStore,
+  useNotificationsStore,
+  useOnboardingStore,
+} from '@/stores';
 
 interface AlertItem {
   id: string;
@@ -39,8 +44,12 @@ export default function NotificationsScreen() {
   const setRemindersDraft = useOnboardingStore((state) => state.setRemindersDraft);
   const saveReminders = useOnboardingStore((state) => state.saveReminders);
 
+  const readIds = useNotificationsStore((state) => state.readIds);
+  const hydrateNotifications = useNotificationsStore((state) => state.hydrate);
+  const markRead = useNotificationsStore((state) => state.markRead);
+  const markAllRead = useNotificationsStore((state) => state.markAllRead);
+
   const [scheduledCount, setScheduledCount] = useState(0);
-  const [readIds, setReadIds] = useState<string[]>([]);
   const [showEditor, setShowEditor] = useState(false);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -60,8 +69,8 @@ export default function NotificationsScreen() {
   }, []);
 
   useEffect(() => {
-    void hydrate().then(() => refreshScheduledCount());
-  }, [hydrate, refreshScheduledCount]);
+    void Promise.all([hydrate(), hydrateNotifications()]).then(() => refreshScheduledCount());
+  }, [hydrate, hydrateNotifications, refreshScheduledCount]);
 
   // Build real, state-driven alerts based on the learner's live progress today
   const alerts: AlertItem[] = [];
@@ -120,6 +129,10 @@ export default function NotificationsScreen() {
     .join(', ');
 
   const unreadCount = alerts.filter((item) => !readIds.includes(item.id)).length;
+  const allAlertIds = buildTodayNotificationIds({
+    isGoalMet,
+    hasActiveDailyChallenge: Boolean(challenge && dailyChallengeProgress < challenge.target),
+  });
 
   const handleSaveSchedule = async () => {
     setStatusMessage(null);
@@ -153,7 +166,7 @@ export default function NotificationsScreen() {
           rightSlot={
             unreadCount > 0 ? (
               <Pressable
-                onPress={() => setReadIds(alerts.map((item) => item.id))}
+                onPress={() => markAllRead(allAlertIds)}
                 accessibilityRole="button"
                 accessibilityLabel="Mark all notifications as read"
                 style={styles.markReadBtn}>
@@ -236,7 +249,7 @@ export default function NotificationsScreen() {
                   padding={Spacing.md}
                   onPress={() => {
                     if (!isRead) {
-                      setReadIds((prev) => [...prev, item.id]);
+                      markRead(item.id);
                     }
                     router.push(item.route);
                   }}

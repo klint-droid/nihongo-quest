@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -18,15 +18,26 @@ import { useDailyChallenge } from '@/features/gamification';
 import { useRecommendedLessons } from '@/features/learning';
 import { DailyGoalCard, useDailyGoalProgress, useWeeklyActivity } from '@/features/progress';
 import { useColorTheme } from '@/hooks/useColorTheme';
-import { useAuthStore, useGamificationStore } from '@/stores';
+import {
+  buildTodayNotificationIds,
+  useAuthStore,
+  useGamificationStore,
+  useNotificationsStore,
+} from '@/stores';
 import { extractErrorMessage, formatXp, getTimeGreeting } from '@/utils';
 
 export default function HomeScreen() {
   const { colors } = useColorTheme();
   const user = useAuthStore((state) => state.user);
   const dailyChallengeProgress = useGamificationStore((state) => state.dailyChallengeProgress);
+  const readIds = useNotificationsStore((state) => state.readIds);
+  const hydrateNotifications = useNotificationsStore((state) => state.hydrate);
   const { totalXp, currentStreak, todayXp, dailyXpTarget, ratio, percent, isGoalMet } =
     useDailyGoalProgress();
+
+  useEffect(() => {
+    void hydrateNotifications();
+  }, [hydrateNotifications]);
 
   const {
     data: recommended,
@@ -40,6 +51,11 @@ export default function HomeScreen() {
   const continueLesson =
     recommended?.find((lesson) => lesson.status === 'in_progress') ?? recommended?.[0];
   const weeklyData = useWeeklyActivity();
+  const todayAlertIds = buildTodayNotificationIds({
+    isGoalMet,
+    hasActiveDailyChallenge: Boolean(challenge && dailyChallengeProgress < challenge.target),
+  });
+  const hasUnreadNotifications = todayAlertIds.some((id) => !readIds.includes(id));
 
   if (loadingLessons) {
     return (
@@ -100,7 +116,7 @@ export default function HomeScreen() {
               accessibilityLabel="Open notifications"
               style={[styles.circleIconBtn, Shadows.soft, { backgroundColor: colors.surface }]}>
               <Ionicons name="notifications-outline" size={20} color={colors.text} />
-              {!isGoalMet ? (
+              {hasUnreadNotifications ? (
                 <View style={[styles.bellDot, { backgroundColor: colors.accentBright }]} />
               ) : null}
             </Pressable>

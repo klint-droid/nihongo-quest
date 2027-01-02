@@ -3,3 +3,4 @@ export * from './useGamificationStore';
 export * from './useLearningStore';
 export * from './useSettingsStore';
 export * from './useOnboardingStore';
+export * from './useNotificationsStore';
