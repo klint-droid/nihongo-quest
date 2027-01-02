@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,17 +8,29 @@ import { Layout, Palette, Radius, Spacing, Typography } from '@/constants/design
 import { FlashcardView, useVocabularyDeck } from '@/features/vocabulary';
 import { useColorTheme, useLessonAudio } from '@/hooks';
 import { progressApi } from '@/services/api/progressApi';
-import { useAuthStore, useGamificationStore } from '@/stores';
-import { JlptLevel } from '@/types/learning';
+import {
+  FlashcardFilter,
+  useAuthStore,
+  useFlashcardsStore,
+  useGamificationStore,
+} from '@/stores';
 import { triggerLightImpact } from '@/utils';
 
-const LEVEL_FILTERS: ReadonlyArray<'ALL' | JlptLevel> = ['ALL', 'N5', 'N4', 'N3', 'N2', 'N1'];
+const LEVEL_FILTERS: ReadonlyArray<FlashcardFilter> = ['ALL', 'N5', 'N4', 'N3', 'N2', 'N1'];
 
 export default function VocabularyFlashcardsScreen() {
   const { colors } = useColorTheme();
   const queryClient = useQueryClient();
   const isSignedIn = useAuthStore((state) => state.isSignedIn);
-  const [selectedFilter, setSelectedFilter] = useState<'ALL' | JlptLevel>('ALL');
+  const selectedFilter = useFlashcardsStore((state) => state.selectedFilter);
+  const indexByFilter = useFlashcardsStore((state) => state.indexByFilter);
+  const reviewedCount = useFlashcardsStore((state) => state.reviewedCount);
+  const hydrateFlashcards = useFlashcardsStore((state) => state.hydrate);
+  const setSelectedFilter = useFlashcardsStore((state) => state.setFilter);
+  const setIndexForFilter = useFlashcardsStore((state) => state.setIndexForFilter);
+  const incrementReviewed = useFlashcardsStore((state) => state.incrementReviewed);
+  const resetDeckIndex = useFlashcardsStore((state) => state.resetDeckIndex);
+
   const apiLevel = selectedFilter === 'ALL' ? undefined : selectedFilter;
   const { data: deck, isLoading } = useVocabularyDeck(apiLevel);
   const { isPlaying, playSample } = useLessonAudio();
@@ -26,18 +38,20 @@ export default function VocabularyFlashcardsScreen() {
   const applyServerStats = useGamificationStore((state) => state.applyServerStats);
   const incrementDailyChallenge = useGamificationStore((state) => state.incrementDailyChallenge);
 
-  const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
-  const [reviewedCount, setReviewedCount] = useState(0);
 
+  useEffect(() => {
+    void hydrateFlashcards();
+  }, [hydrateFlashcards]);
+
+  const index = indexByFilter[selectedFilter] ?? 0;
   const safeIndex = deck && deck.length > 0 ? index % deck.length : 0;
   const current = deck && deck.length > 0 ? deck[safeIndex] : null;
   const progress = deck && deck.length > 0 ? (safeIndex + 1) / deck.length : 0;
 
-  const handleSelectFilter = (next: 'ALL' | JlptLevel) => {
+  const handleSelectFilter = (next: FlashcardFilter) => {
     triggerLightImpact();
     setSelectedFilter(next);
-    setIndex(0);
     setRevealed(false);
   };
 
@@ -46,7 +60,7 @@ export default function VocabularyFlashcardsScreen() {
       return;
     }
     if (markKnown) {
-      setReviewedCount((prev) => prev + 1);
+      incrementReviewed();
       awardXp(2);
       incrementDailyChallenge();
       if (isSignedIn) {
@@ -61,7 +75,7 @@ export default function VocabularyFlashcardsScreen() {
       }
     }
     setRevealed(false);
-    setIndex((prev) => (prev + 1) % deck.length);
+    setIndexForFilter(selectedFilter, (safeIndex + 1) % deck.length);
   };
 
   const goPrev = () => {
@@ -69,7 +83,13 @@ export default function VocabularyFlashcardsScreen() {
       return;
     }
     setRevealed(false);
-    setIndex((prev) => (prev - 1 + deck.length) % deck.length);
+    setIndexForFilter(selectedFilter, (safeIndex - 1 + deck.length) % deck.length);
+  };
+
+  const handleRestartDeck = () => {
+    triggerLightImpact();
+    setRevealed(false);
+    resetDeckIndex(selectedFilter);
   };
 
   return (
@@ -151,7 +171,23 @@ export default function VocabularyFlashcardsScreen() {
               />
             </View>
 
-            <Button title="Previous Card" variant="ghost" onPress={goPrev} leftIcon="arrow-back" />
+            <View style={styles.actionsRow}>
+              <Button
+                title="Previous Card"
+                variant="ghost"
+                style={styles.actionBtn}
+                onPress={goPrev}
+                leftIcon="arrow-back"
+              />
+              <Button
+                title="Restart Deck"
+                variant="ghost"
+                style={styles.actionBtn}
+                onPress={handleRestartDeck}
+                leftIcon="refresh"
+                disabled={safeIndex === 0}
+              />
+            </View>
           </>
         )}
       </ScrollView>
