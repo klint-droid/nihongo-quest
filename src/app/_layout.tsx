@@ -134,6 +134,7 @@ function RootNavigator() {
           <Stack.Screen name="reading" />
           <Stack.Screen name="listening" />
           <Stack.Screen name="quiz" />
+          <Stack.Screen name="streak" />
           <Stack.Screen name="achievements" />
           <Stack.Screen name="notifications" />
           <Stack.Screen name="settings" />

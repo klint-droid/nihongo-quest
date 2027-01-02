@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import React, { useEffect } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -11,6 +11,7 @@ import {
   ErrorState,
   ProgressBar,
   Skeleton,
+  StreakFlame,
   WeeklyActivityChart,
 } from '@/components/ui';
 import { Layout, Palette, Radius, Shadows, Spacing, Typography } from '@/constants/designSystem';
@@ -35,9 +36,17 @@ export default function HomeScreen() {
   const { totalXp, currentStreak, todayXp, dailyXpTarget, ratio, percent, isGoalMet } =
     useDailyGoalProgress();
 
+  const [streakReplayKey, setStreakReplayKey] = useState(0);
+
   useEffect(() => {
     void hydrateNotifications();
   }, [hydrateNotifications]);
+
+  useFocusEffect(
+    useCallback(() => {
+      setStreakReplayKey((prev) => prev + 1);
+    }, []),
+  );
 
   const {
     data: recommended,
@@ -138,18 +147,20 @@ export default function HomeScreen() {
 
         {/* Streak Tracker capsule banner */}
         <Card
-          onPress={() => router.push('/achievements')}
+          onPress={() => router.push('/streak')}
           padding={Spacing.md}
-          accessibilityLabel={`Streak tracker: ${currentStreak} days`}
+          accessibilityLabel={`Streak tracker: ${currentStreak} days, ${todayXp > 0 ? 'active today' : 'not yet lit today'}`}
           style={styles.streakBanner}>
           <View style={styles.streakRow}>
-            <View style={[styles.streakIconWrap, { backgroundColor: colors.highlightSoft }]}>
-              <Ionicons name="flash" size={22} color={Palette.yellowDeep} />
-            </View>
+            <StreakFlame lit={todayXp > 0} size={24} replayKey={streakReplayKey} />
             <View style={styles.streakTextCol}>
               <Text style={[styles.streakLabel, { color: colors.textMuted }]}>Streak tracker</Text>
               <Text style={[styles.streakTitle, { color: colors.text }]}>
-                {currentStreak}-day learning streak!
+                {todayXp > 0
+                  ? `${currentStreak}-day learning streak!`
+                  : currentStreak > 0
+                    ? `${currentStreak}-day streak • Practice today`
+                    : 'Start your streak today!'}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
