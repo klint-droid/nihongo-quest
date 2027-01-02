@@ -18,10 +18,29 @@ interface PracticeActivity {
   tintBg: string;
   tintInk: string;
   tone: 'primary' | 'writing' | 'info' | 'peach';
-  route: '/vocabulary/flashcards' | '/writing' | '/kanji' | '/grammar' | '/reading' | '/listening';
+  route:
+    | '/quiz'
+    | '/vocabulary/flashcards'
+    | '/writing'
+    | '/kanji'
+    | '/grammar'
+    | '/reading'
+    | '/listening';
 }
 
 const PRACTICE_ACTIVITIES: PracticeActivity[] = [
+  {
+    id: 'quiz',
+    title: 'Visual Quiz',
+    japanese: 'クイズ',
+    description: 'Timed & untimed color and object quizzes with Japanese voiceover.',
+    badge: 'Voiceover • 10s',
+    icon: 'flash',
+    tintBg: Palette.redSoft,
+    tintInk: Palette.redDeep,
+    tone: 'peach',
+    route: '/quiz',
+  },
   {
     id: 'vocab',
     title: 'Vocabulary Flashcards',

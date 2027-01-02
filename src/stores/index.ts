@@ -6,3 +6,4 @@ export * from './useOnboardingStore';
 export * from './useNotificationsStore';
 export * from './useFlashcardsStore';
 export * from './useWritingStore';
+export * from './useQuizStore';
