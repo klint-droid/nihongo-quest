@@ -16,7 +16,7 @@ import {
 import { Badge, Button } from '@/components/ui';
 import { Layout, Radius, Spacing, Typography } from '@/constants/designSystem';
 import { useColorTheme } from '@/hooks/useColorTheme';
-import { useOnboardingStore } from '@/stores/useOnboardingStore';
+import { useAuthStore, useOnboardingStore } from '@/stores';
 
 interface IntroStep {
   id: string;
@@ -65,6 +65,7 @@ const TOTAL_STEPS = 4;
 
 export default function OnboardingScreen() {
   const { colors } = useColorTheme();
+  const isSignedIn = useAuthStore((state) => state.isSignedIn);
   const hydrate = useOnboardingStore((state) => state.hydrate);
   const reminders = useOnboardingStore((state) => state.reminders);
   const setRemindersDraft = useOnboardingStore((state) => state.setRemindersDraft);
@@ -81,6 +82,14 @@ export default function OnboardingScreen() {
 
   const finishOnboarding = async () => {
     await markOnboardingComplete();
+    if (isSignedIn) {
+      if (router.canGoBack()) {
+        router.back();
+      } else {
+        router.replace('/(tabs)/profile');
+      }
+      return;
+    }
     router.replace('/(auth)/register');
   };
 
@@ -92,6 +101,8 @@ export default function OnboardingScreen() {
     }
     if (router.canGoBack()) {
       router.back();
+    } else if (isSignedIn) {
+      router.replace('/(tabs)/profile');
     } else {
       router.replace('/(auth)/welcome');
     }
